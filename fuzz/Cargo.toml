@@ -1,0 +1,31 @@
+[package]
+name = "oxblade-basecoat-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+indexmap = "2"
+serde_json = "1"
+oxblade = ">=0.3.4, <0.4"
+oxblade-basecoat = { path = "../crates/oxblade-basecoat", default-features = false }
+
+[[bin]]
+name = "fuzz_attribute_merge"
+path = "fuzz_targets/fuzz_attribute_merge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_component_render"
+path = "fuzz_targets/fuzz_component_render.rs"
+test = false
+doc = false
+bench = false

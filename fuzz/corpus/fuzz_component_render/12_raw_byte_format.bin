@@ -1,0 +1,8 @@
+raw-id-1
+<script>alert(1)</script>
+"><img src=x onerror=alert(1)>
+javascript:alert(1)
+//evil.example/img.png
+onclick
+alert(1)
+<svg onload=alert(1)>

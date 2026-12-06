@@ -1,0 +1,40 @@
+{
+  "component": "*",
+  "id": "demo-1",
+  "title": "Save settings",
+  "description": "Applies your preferences immediately.",
+  "error": "Field is required",
+  "href": "https://example.com/settings?tab=general#top",
+  "src": "/images/avatar.png",
+  "slot": "Continue",
+  "items": [
+    {
+      "type": "group",
+      "label": "Actions",
+      "items": [
+        { "label": "Profile", "value": "profile", "href": "/profile" },
+        { "type": "separator" },
+        { "label": "Billing", "value": "billing", "url": "/billing" }
+      ]
+    }
+  ],
+  "tabsets": [
+    { "id": "tab-a", "tab": "General", "panel": "General settings" },
+    { "id": "tab-b", "tab": "Security", "panel": "Security settings" }
+  ],
+  "toasts": [
+    {
+      "category": "success",
+      "title": "Saved",
+      "description": "All changes stored.",
+      "action": { "label": "View", "href": "/settings" }
+    }
+  ],
+  "main_attrs": { "class": "custom-root", "data-env": "prod" },
+  "trigger_attrs": { "aria-label": "Open control", "data-track": "click" },
+  "selected": [{ "value": "profile", "label": "Profile" }],
+  "action": { "label": "Undo", "href": "/undo" },
+  "cancel": { "label": "Dismiss" },
+  "current": 2,
+  "total": 5
+}

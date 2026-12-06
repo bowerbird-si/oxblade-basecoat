@@ -1,0 +1,16 @@
+{
+  "component": "*",
+  "id": "bad\" onclick=\"alert(1)",
+  "title": "break\" autofocus onfocus=\"alert(1)",
+  "description": "quote' onmouseover='alert(1)",
+  "href": "https://example.com/?a=\"onclick=alert(1)",
+  "src": "/a\"onerror=\"alert(1)",
+  "slot": "slot \" onclick=alert(1)",
+  "main_attrs": {
+    "class": "x\" onpointerdown=\"alert(1)",
+    "data-x": "&quot; onclick=alert(1)"
+  },
+  "trigger_attrs": {
+    "title": "y\" onclick=\"alert(1)"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "component": "*",
+  "id": "url-1",
+  "title": "Click me",
+  "description": "Unsafe URLs",
+  "href": "javascript:alert(1)",
+  "src": "JaVaScRiPt:alert(2)",
+  "items": [
+    { "label": "Tab scheme", "href": "\tjavascript:alert(3)" },
+    { "label": "Protocol relative", "href": "//evil.example/a" },
+    { "label": "Backslash", "href": "/\\evil.example/b" },
+    { "label": "Data URI", "url": "data:text/html,<script>alert(4)</script>" },
+    { "label": "VBScript", "href": "vbscript:msgbox(1)" }
+  ],
+  "main_attrs": { "href": "javascript:alert(5)" },
+  "trigger_attrs": { "src": "data:text/html,boom" }
+}

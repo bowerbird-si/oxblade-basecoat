@@ -1,0 +1,9 @@
+S:onclick=alert(1)
+S:OnError=alert(2)
+S:ONFOCUS=alert(3)
+S:onpointerdown=alert(4)
+S:srcdoc=<script>alert(5)</script>
+S:SRCDOC=x
+S:formaction=javascript:alert(6)
+S:FormAction=https://evil.example
+S:data-ok=safe

@@ -1,0 +1,8 @@
+B:href=javascript:alert(1)
+B:src=JaVaScRiPt:alert(2)
+B:action=	javascript:alert(3)
+S:href=//evil.example/phish
+S:src=data:text/html,<script>alert(4)</script>
+D:action=vbscript:msgbox(1)
+B:href=/\evil.example
+B:src=&#x6a;avascript:alert(5)

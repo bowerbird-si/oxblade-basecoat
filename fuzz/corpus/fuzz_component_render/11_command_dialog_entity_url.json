@@ -1,0 +1,18 @@
+{
+  "component": "command-dialog",
+  "id": "cmd-dlg",
+  "title": "Jump to...",
+  "description": "Nothing found",
+  "items": [
+    {
+      "type": "group",
+      "label": "Pages",
+      "items": [
+        { "label": "Home", "href": "/home", "attrs": { "data-k": "v" } },
+        { "label": "Evil", "href": "&#x6a;avascript:alert(1)" }
+      ]
+    }
+  ],
+  "main_attrs": { "data-dialog": "yes" },
+  "trigger_attrs": { "aria-label": "Command input" }
+}

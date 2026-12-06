@@ -1,0 +1,6 @@
+B:href=mailto:team@example.com
+B:src=tel:+15550100
+B:action=?step=2&ok=1#form
+S:href=./relative/path
+S:src=../up/image.png
+D:href=#section-1

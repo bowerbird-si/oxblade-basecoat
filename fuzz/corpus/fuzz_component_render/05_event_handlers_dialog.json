@@ -1,0 +1,18 @@
+{
+  "component": "dialog",
+  "id": "dlg-1",
+  "title": "Confirm delete",
+  "description": "Cannot be undone",
+  "slot": "Body text",
+  "main_attrs": {
+    "onclick": "alert(1)",
+    "OnError": "alert(2)",
+    "onpointerdown": "alert(3)",
+    "srcdoc": "<script>alert(4)</script>",
+    "formaction": "javascript:alert(5)"
+  },
+  "trigger_attrs": {
+    "ONCLICK": "alert(6)",
+    "formaction": "https://evil.example"
+  }
+}

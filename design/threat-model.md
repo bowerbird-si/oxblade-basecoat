@@ -36,32 +36,34 @@ This threat model's HTML-escaping and URL-validation guarantees apply to **serve
   - Duplicate attributes are prevented by single-map merging before serialization.
 
 ### T3: Unsafe URL schemes (`javascript:`, `vbscript:`, `data:`, protocol-relative `//`)
-- **Vector:** Attacker supplies `javascript:alert(1)`, `JaVaScRiPt:...`, control-character-padded schemes (`\tjavascript:...`), `data:text/html,...`, or protocol-relative `//evil.example` in `href`, `src`, or `action` props, item URLs, or merged secondary attribute maps.
+- **Vector:** Attacker supplies `javascript:alert(1)`, `JaVaScRiPt:...`, control-character-padded schemes (`\tjavascript:...`), HTML-entity-obfuscated schemes (`&#x6a;avascript:...`), `data:text/html,...`, protocol-relative `//evil.example`, or backslash-prefixed `/\evil.example` in `href`, `src`, or `action` props, item URLs, asset base URLs, or merged secondary attribute maps.
 - **Mitigation:**
-  - URL validation runs **after** attribute merging against the effective trimmed value.
-  - Only relative paths (`/…` excluding `//`, `./…`, `../…`, `#…`, `?…`) and explicit `http:`, `https:`, `mailto:`, and `tel:` schemes (case-insensitive, with no ASCII control characters) are allowed.
-  - Disallowed URLs fail rendering with `ErrorKind::Render` (or omit unsafe attribute where specified by safe-drop rules), never emitting executable schemes.
+  - URL validation (`validate_url`) runs **after** attribute merging against the effective trimmed value (decoding one Blade-escape layer on bound template attributes, then re-escaping with `oxblade::encode::e` so numeric or named entities cannot be interpreted as URL syntax).
+  - Only relative paths (`/…` excluding `//`, `./…`, `../…`, `#…`, `?…`) and explicit `http:`, `https:`, `mailto:`, and `tel:` schemes (case-insensitive, with no ASCII control characters and no backslashes `\`) are allowed.
+  - Disallowed URLs fail rendering with `ErrorKind::Render`, never emitting executable schemes.
 
 ### T4: Content Security Policy (CSP) bypass / `'unsafe-inline'` requirement
 - **Vector:** Upstream Basecoat macros emit inline `onclick` and `onpointerdown` attributes for dialog triggers, dialog backdrop closing, and theme switching, which fail under strict `script-src 'nonce-...'` policies and risk ID interpolation bugs.
 - **Mitigation:**
   - `oxblade-basecoat` emits **zero** inline `onclick`/`onpointerdown` handlers. Interactive controls use static `data-bc-dialog-open`, `data-bc-dialog-close`, `data-bc-backdrop-close`, and `data-bc-theme-toggle` attributes handled by the external `oxblade-basecoat.min.js` script.
-  - `@basecoatScripts`, `<x-basecoat::scripts />`, `@basecoatStyles`, and `<x-basecoat::theme-script />` attach `nonce="..."` from `laravel::view::csp_nonce()` and SRI `integrity="sha384-..."` computed against the served bytes.
+  - `@basecoatStyles` / `<x-basecoat::styles />` and `@basecoatScripts` / `<x-basecoat::scripts />` validate configured and resolved URLs (`validate_url`, rejecting `?`/`#` in `asset_base_url`), emit SRI `integrity="sha384-..." crossorigin="anonymous"` computed against the served bytes (including published overrides when present), and attach an HTML-escaped `nonce="..."` from explicit input or `laravel::view::csp_nonce()`.
+  - The opt-in `@basecoatThemeScript` / `<x-basecoat::theme-script />` inline head script attaches the same HTML-escaped `nonce="..."` so applications never need `'unsafe-inline'`.
 
 ### T5: Denial of Service via deeply nested item trees or oversized inputs
-- **Vector:** Attacker supplies deeply nested `sidebar` submenus or huge `:items` / `:tabsets` / `:toasts` / attribute maps to exhaust stack or memory.
+- **Vector:** Attacker supplies deeply nested `sidebar` submenus, nested `select`/`dropdown-menu`/`command` groups, deeply nested prepended attribute values, or huge `:items` / `:tabsets` / `:toasts` / attribute maps / script module lists to exhaust stack or memory.
 - **Mitigation:**
-  - Recursive renderers enforce `MAX_DEPTH = 16` and `MAX_ITEMS = 2_000` (returning `ErrorKind::Limit` when exceeded).
+  - Recursive renderers and attribute unwrappers enforce `MAX_DEPTH = 16` and collection/map handlers enforce `MAX_ITEMS = 2_000` (returning `ErrorKind::Limit` when exceeded).
   - All HTML writes go through `oxblade::extend::Output`, enforcing the engine's render output byte budget.
 
 ### T6: Asset publishing path traversal and tampering
 - **Vector:** Path traversal (`..`, symlinks, null bytes) in `basecoat:publish` target paths or asset filenames.
 - **Mitigation:**
-  - Only the fixed compile-time allowlist of pinned asset paths is embedded and written; filenames are never accepted from untrusted input.
-  - `basecoat:publish` validates destination directories, refuses to overwrite existing files without `--force`, and writes via safe relative subpaths only.
+  - Only the fixed compile-time allowlist of 22 pinned Basecoat v1.3.0 and companion asset paths is embedded and written; filenames are never accepted from untrusted input.
+  - `basecoat:publish` (`assets::publish`) rejects empty destinations, embedded null bytes, `..` (`Component::ParentDir`), and symlinks along the destination or target file paths; writes atomically via temporary files in each target subdirectory (`persist_noclobber` unless `--force`).
 
 ## Verification plan
 
-- Unit and integration tests covering XSS payloads, attribute breakout, URL scheme rejection, duplicate attribute rejection, recursion/item limits, CSP nonce/SRI rendering, and plain-text slot escaping.
-- `libFuzzer` targets in `fuzz/` (`fuzz_attribute_merge`, `fuzz_component_render`) with committed seed corpora.
+- Unit and integration tests covering XSS payloads, attribute breakout, URL scheme rejection, duplicate attribute rejection, recursion/item limits, CSP nonce/SRI rendering, asset publish path checks, and plain-text slot escaping.
+- `libFuzzer` targets in `fuzz/` (`fuzz_attribute_merge` in `fuzz/fuzz_targets/fuzz_attribute_merge.rs` and `fuzz_component_render` in `fuzz/fuzz_targets/fuzz_component_render.rs`) with committed adversarial seed corpora in `fuzz/corpus/fuzz_attribute_merge/` and `fuzz/corpus/fuzz_component_render/`.
+- CI corpus regression test in `crates/oxblade-basecoat/tests/fuzz_corpus.rs` replaying every committed seed file against the fuzz harnesses on every PR.
 - Independent read-only security review by Codex `gpt-6.2-astra` (`xhigh`) prior to `v0.1.0`.

@@ -1,0 +1,9 @@
+B:class=btn" onclick="alert(1)" data-x="
+B:bad name=1
+B:bad=name=2
+B:bad/name=3
+B:bad<name>=4
+B:bad"name=5
+B:bad'name=6
+S:title=a" autofocus onfocus="alert(1)
+S:data-x=&quot; onclick=alert(1)

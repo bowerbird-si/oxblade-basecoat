@@ -1,0 +1,34 @@
+{
+  "component": "toaster",
+  "id": "toaster-1",
+  "toasts": [
+    {
+      "category": "warning",
+      "title": "Heads up",
+      "description": "Inline onclick must never appear",
+      "action": {
+        "label": "Retry",
+        "href": "/retry",
+        "onclick": "alert('smuggled')"
+      },
+      "cancel": {
+        "label": "Close",
+        "onclick": "alert('cancel')"
+      },
+      "attrs": {
+        "data-toast": "ok"
+      }
+    },
+    {
+      "category": "error",
+      "title": "Bad URL",
+      "action": {
+        "label": "Exploit",
+        "href": "javascript:alert(1)"
+      }
+    }
+  ],
+  "main_attrs": {
+    "data-align": "end"
+  }
+}

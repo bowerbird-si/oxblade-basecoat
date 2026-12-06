@@ -1,0 +1,33 @@
+{
+  "component": "*",
+  "id": "xss-1",
+  "title": "<script>alert(1)</script>",
+  "description": "\"><img src=x onerror=alert(2)>",
+  "error": "</p><script>alert(3)</script>",
+  "href": "/safe?q=<script>alert(4)</script>",
+  "src": "/img/<script>.png",
+  "slot": "<script>alert(5)</script><svg onload=alert(6)>",
+  "items": [
+    {
+      "label": "<script>alert(7)</script>",
+      "value": "\"><img src=x onerror=alert(8)>",
+      "href": "/item"
+    }
+  ],
+  "tabsets": [
+    {
+      "id": "tab-xss",
+      "tab": "<script>alert(9)</script>",
+      "panel": "\"><svg onload=alert(10)>"
+    }
+  ],
+  "toasts": [
+    {
+      "category": "error",
+      "title": "<script>alert(11)</script>",
+      "description": "\"><img src=x onerror=alert(12)>"
+    }
+  ],
+  "main_attrs": { "title": "\"><script>alert(13)</script>" },
+  "trigger_attrs": { "data-tip": "</button><script>alert(14)</script>" }
+}

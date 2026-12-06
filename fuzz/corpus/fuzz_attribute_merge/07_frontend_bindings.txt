@@ -1,0 +1,12 @@
+B:::class={'active': isOpen}
+B:@click.prevent=submit()
+B:v-model=query
+B:x-data={ open: false }
+B:x-on:click=open = !open
+B:hx-get=/items
+B:hx-swap=outerHTML
+B:wire:click=save
+B:wire:model.live=title
+S:wire:click=should-be-rejected-in-secondary
+S:@click=should-be-rejected-in-secondary
+S:hx-get=should-be-rejected-in-secondary

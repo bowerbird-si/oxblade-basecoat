@@ -1,0 +1,21 @@
+{
+  "component": "tabs",
+  "id": "tabs-dup",
+  "tabsets": [
+    {
+      "id": "t1",
+      "tab": "Account <script>",
+      "panel": "Account body",
+      "tab_attrs": { "class": "a", "CLASS": "b", "data-x": "1" },
+      "panel_attrs": { "role": "tabpanel", "data-panel": "1" }
+    },
+    {
+      "id": "t2",
+      "tab": "Billing",
+      "panel": "Billing body",
+      "tab_attrs": { "onclick": "alert(1)" }
+    }
+  ],
+  "main_attrs": { "class": "tabs-extra", "CLASS": "tabs-upper" },
+  "trigger_attrs": { "aria-label": "Sections" }
+}

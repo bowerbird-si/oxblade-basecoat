@@ -1,0 +1,14 @@
+B:class=one
+B:CLASS=two
+B:Class=three
+B:href=/first
+B:HREF=/second
+B:0=zero
+B:+0=pluszero
+B:0n=zeron
+S:id=dup-1
+S:ID=dup-2
+S:data-k=a
+S:DATA-K=b
+D:class=default-class
+D:CLASS=default-upper

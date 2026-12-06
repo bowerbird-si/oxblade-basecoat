@@ -1,0 +1,12 @@
+B:class=btn primary
+B:style=color: red; font-weight: 600
+B:href=https://example.com/docs?page=1&sort=asc#top
+B:aria-expanded=__BOOL_TRUE__
+B:data-theme=dark
+S:id=btn-1
+S:class=extra
+S:aria-label=Save changes
+S:data-state=open
+S:disabled=__BOOL_TRUE__
+D:class=btn
+D:href=/fallback

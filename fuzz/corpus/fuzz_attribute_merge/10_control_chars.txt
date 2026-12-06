@@ -1,0 +1,7 @@
+	javascript:alert(1)
+id with space
+id	tab
+id
+crlf
+B:data-cr=line1line2
+S:href=java	script:alert(1)

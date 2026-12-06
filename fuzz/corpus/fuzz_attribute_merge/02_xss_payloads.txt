@@ -1,0 +1,5 @@
+B:title=<script>alert(1)</script>
+B:data-label="><img src=x onerror=alert(1)>
+S:title="><svg/onload=alert(1)>
+S:aria-label=</script><script>alert(2)</script>
+D:data-note=<iframe srcdoc="<script>alert(3)</script>">
