@@ -21,11 +21,11 @@ serde_json.workspace = true
 indexmap.workspace = true
 sha2.workspace = true
 base64.workspace = true
+tempfile = "3"
 laravel = { workspace = true, optional = true }
 oxblade-laravel = { workspace = true, optional = true }
 
 [dev-dependencies]
-tempfile = "3"
 tokio = { version = "1", features = ["macros", "rt"] }
 
 [features]
@@ -34,3 +34,7 @@ laravel = ["dep:laravel", "dep:oxblade-laravel"]
 
 [lints]
 workspace = true
+
+[[example]]
+name = "laravel"
+required-features = ["laravel"]

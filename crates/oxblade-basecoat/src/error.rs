@@ -25,6 +25,12 @@ pub enum Error {
     UnsafeUrl,
     /// A render input exceeded a package limit.
     LimitExceeded(&'static str),
+    /// A script module name outside the pinned allowlist.
+    UnknownAssetModule(String),
+    /// An empty, traversing, or non-regular asset destination.
+    InvalidAssetDestination,
+    /// An I/O error while publishing assets.
+    AssetIo(std::io::Error),
     /// An error from the template engine.
     Blade(BladeError),
 }
@@ -38,6 +44,9 @@ impl fmt::Display for Error {
             Self::DisallowedAttribute(name) => write!(f, "disallowed secondary attribute {name:?}"),
             Self::InvalidAttributeValue => f.write_str("expected a scalar HTML attribute value"),
             Self::UnsafeUrl => f.write_str("unsafe or empty URL"),
+            Self::UnknownAssetModule(name) => write!(f, "unknown Basecoat script module {name:?}"),
+            Self::InvalidAssetDestination => f.write_str("invalid Basecoat asset destination"),
+            Self::AssetIo(error) => write!(f, "Basecoat asset I/O: {error}"),
             Self::Blade(error) => error.fmt(f),
         }
     }
@@ -47,8 +56,15 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Blade(error) => Some(error),
+            Self::AssetIo(error) => Some(error),
             _ => None,
         }
+    }
+}
+
+impl From<std::io::Error> for Error {
+    fn from(error: std::io::Error) -> Self {
+        Self::AssetIo(error)
     }
 }
 

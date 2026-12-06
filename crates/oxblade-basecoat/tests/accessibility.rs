@@ -240,6 +240,10 @@ fn audits_every_registration_and_component_specific_semantics() {
         ("overlays", OVERLAYS),
         ("feedback", FEEDBACK),
         ("data", DATA),
+        (
+            "assets",
+            "<x-basecoat::styles /><x-basecoat::scripts /><x-basecoat::theme-script />",
+        ),
     ];
     let covered: BTreeSet<_> = templates
         .iter()
@@ -253,7 +257,7 @@ fn audits_every_registration_and_component_specific_semantics() {
         })
         .collect();
     let registrations = components();
-    assert_eq!(registrations.len(), 77);
+    assert_eq!(registrations.len(), 80);
     assert_eq!(
         covered,
         registrations.iter().map(|component| component.name).collect()

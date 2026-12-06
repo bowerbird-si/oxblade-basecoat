@@ -1,4 +1,5 @@
 mod actions;
+mod assets;
 mod data;
 mod feedback;
 mod forms;
@@ -19,6 +20,8 @@ use crate::{
     html::{AttrDefault, merge_attributes, write_slot},
 };
 
+pub(super) use assets::directives as asset_directives;
+
 pub(super) fn registrations() -> Vec<ComponentRegistration> {
     [
         actions::REGISTRATIONS,
@@ -30,6 +33,7 @@ pub(super) fn registrations() -> Vec<ComponentRegistration> {
         navigation::REGISTRATIONS,
         overlays::REGISTRATIONS,
         data::REGISTRATIONS,
+        assets::REGISTRATIONS,
     ]
     .concat()
 }

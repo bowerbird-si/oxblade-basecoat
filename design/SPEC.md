@@ -42,6 +42,13 @@ let env = oxblade_basecoat::register(builder)?.build();
   - `@basecoatScripts` / `<x-basecoat::scripts />`: emits `<script src="..." defer integrity="sha384-..." nonce="...">` for `all.min.js` (or selected modules) plus `oxblade-basecoat.min.js`.
   - `@basecoatThemeScript` / `<x-basecoat::theme-script />`: opt-in inline `<script nonce="...">` reading `localStorage.getItem('themeMode')` and `prefers-color-scheme: dark` to toggle `html.dark` before first paint.
 
+Directive arguments are optional and can be positional or named. Their order is
+`@basecoatStyles(typeset, integrity, nonce)`, `@basecoatScripts(modules, chart, integrity, nonce)`,
+and `@basecoatThemeScript(nonce)`. For example, `@basecoatScripts(modules: ['tabs'], chart: true)`
+loads the core script, tabs, the companion, and the Chart.js adapter. Named arguments can be
+omitted to inherit the defaults. The default stylesheet excludes typeset, external tags include
+SRI, and in Laravel the nonce defaults to the current request's CSP nonce.
+
 ## Component contract
 
 ### Explicit IDs
@@ -87,7 +94,7 @@ Source: `https://registry.npmjs.org/basecoat-css/-/basecoat-css-1.3.0.tgz` (git 
 | `js/combobox.min.js` | `js/combobox.min.js` | `b4c6a80e8dabc6ee5299f879e0e68ba00409fe941147314f646ac03e3261ec0b` |
 | `js/command.min.js` | `js/command.min.js` | `49a46ef5abf30b7b76ac5571b93b8fa595d654bfea867e4540d8feb9330d9af4` |
 | `js/drawer.min.js` | `js/drawer.min.js` | `cf5bbe64084c88e3106f7313ac38b50d043cfa9c174c92a5722c6bc2776d2425` |
-| `js/dropdown-menu.min.js` | `js/dropdown-menu.min.js` | `d21673913220c08a7da9c61d345674f748f10a5c5b90a94fbfb736784339060d` |
+| `js/dropdown-menu.min.js` | `js/dropdown-menu.min.js` | `d21673913220c08a7da9c61d325674f748f10a5c5b90a94fbfb736784339060d` |
 | `js/input-otp.min.js` | `js/input-otp.min.js` | `86d1f5430e082835b7f2751c7850417e971c516f7c4d6e915e5eebfb3b9c8a95` |
 | `js/popover.min.js` | `js/popover.min.js` | `6c1e1b23dae34558ccf41a58eaaf0d997cb7da496d05db2fef571d0507ab5ebf` |
 | `js/range.min.js` | `js/range.min.js` | `ada8b3f84a80fc1e9c1c923dc4f77f71092ac35637cae03ca7eba1eef36323a9` |

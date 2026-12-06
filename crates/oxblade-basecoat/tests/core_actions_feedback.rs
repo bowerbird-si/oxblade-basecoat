@@ -67,7 +67,7 @@ fn aliases_and_application_components_are_distinct() -> Result<()> {
         )
     );
     let registrations = components();
-    assert_eq!(registrations.len(), 77);
+    assert_eq!(registrations.len(), 80);
     assert!(registrations.iter().all(|c| c.name.starts_with("basecoat::")));
     let unique: std::collections::BTreeSet<&str> = registrations.iter().map(|c| c.name).collect();
     assert_eq!(unique.len(), registrations.len());

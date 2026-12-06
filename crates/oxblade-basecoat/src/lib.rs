@@ -23,17 +23,24 @@ mod tests {
     }
 }
 
+pub mod assets;
 mod components;
 mod error;
 pub mod html;
 pub mod icons;
+#[cfg(feature = "laravel")]
+pub mod laravel;
 mod options;
+
+use std::sync::Arc;
 
 use oxblade::{
     engine::EnvironmentBuilder, error::Result, loader::Loader, render::components::ComponentRegistration,
 };
 
 pub use error::Error;
+#[cfg(feature = "laravel")]
+pub use laravel::{BasecoatConfig, BasecoatServiceProvider};
 pub use options::Options;
 
 /// Return the finite set of canonical Basecoat registrations linked by this crate.
@@ -90,5 +97,6 @@ pub fn register_with<L: Loader>(
             builder = builder.alias_component(component.name, format!("{prefix}-{short}"));
         }
     }
-    Ok(builder)
+    let runtime = Arc::new(assets::AssetRuntime(options.clone()));
+    components::asset_directives(builder.component_service(runtime.clone()), runtime)
 }
