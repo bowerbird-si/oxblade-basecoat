@@ -1,6 +1,6 @@
 # Getting started
 
-Install `oxblade-basecoat`, register its 80 Basecoat UI v1.3.0 Blade components on an `oxblade` environment or Laravel for Rust application, and render your first page in minutes.
+Install `oxblade-basecoat`, register its 80 Basecoat UI v1.3.0 components on `oxblade` or Laravel for Rust, and render your first page.
 
 ## Prerequisites
 
@@ -124,8 +124,10 @@ Every component consumes its own props (`variant`, `size`, `id`, `items`, and so
 - Caller attributes such as `type`, `disabled`, `aria-*`, `data-*`, `hx-*`, `wire:*`, `v-model`, `@click`, and literal Vue `::class` forward verbatim with HTML attribute escaping.
 - Named slots (for example `<x-slot:icon>`, `<x-slot:header>`, `<x-slot:footer>`) accept nested Blade markup and inline SVG components such as [oxblade-icons](https://oss.bowerbird.si/oxblade-icons/).
 
-## Next
+## Next steps
 
-- Explore component guides starting with [Actions](actions.md) and [Forms](forms.md).
-- Configure served assets, Tailwind CSS v4, and dark mode in [Assets and theming](assets-and-theming.md).
-- Build full screens with the [Cookbook](cookbook.md).
+- [Migrating from Basecoat](migrating-from-basecoat.md) — move plain Basecoat HTML and Nunjucks macros to Blade components.
+- [Assets and theming](assets-and-theming.md) — serve pinned assets with SRI/CSP nonces, Tailwind CSS v4, and dark mode.
+- [Actions](actions.md) and [Forms](forms.md) — start browsing the component guides.
+- [Cookbook](cookbook.md) — build complete settings forms, data tables, and command palettes.
+- [Security](security.md) and [Troubleshooting](troubleshooting.md) — review escaping rules and look up `Error` variants.

@@ -4,7 +4,7 @@ install = "cargo add oxblade-basecoat"
 
 [[feature]]
 title = "Full Basecoat v1.3.0 set"
-text = "80 registered Blade components covering buttons, forms, cards, dialogs, sheets, popovers, dropdown menus, tabs, sidebars, tables, toasts, and command palettes."
+text = "80 registered Blade components (77 UI components plus 3 asset/theme helpers) covering buttons, forms, cards, dialogs, sheets, popovers, dropdown menus, tabs, sidebars, tables, toasts, and command palettes."
 
 [[feature]]
 title = "Namespace and short aliases"
@@ -72,4 +72,20 @@ code = """
 </x-bc-field>
 <x-bc-button type="submit">Save changes</x-bc-button>
 @basecoatScripts
+"""
+
+[[example]]
+title = "Dark mode, SRI, and selective scripts"
+text = "Prevent light-mode flash with `@basecoatThemeScript`, render a CSP-safe `<x-bc-theme-switcher />`, and load only the Basecoat JS modules your page uses (with automatic `sha384` SRI and request CSP nonces)."
+lang = "blade"
+code = """
+<head>
+    @basecoatThemeScript
+    <x-basecoat::styles :typeset="true" />
+</head>
+<body>
+    <header><x-bc-theme-switcher /></header>
+    <main>@yield('content')</main>
+    <x-basecoat::scripts :modules="['dropdown-menu', 'select', 'tabs']" />
+</body>
 """

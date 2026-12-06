@@ -1,6 +1,16 @@
 # Assets and theming
 
-Serve pinned Basecoat v1.3.0 CSS and JavaScript through Laravel for Rust, publish static assets for a CDN, integrate directly with Tailwind CSS v4, or enable dark mode and RTL layouts.
+Serve pinned Basecoat v1.3.0 assets with SRI and CSP nonces, publish files for a CDN, integrate Tailwind CSS v4, or enable dark mode and RTL.
+
+## Asset and theming helpers
+
+| Component | Directive | Key props / arguments | Behavior |
+| --- | --- | --- | --- |
+| `<x-basecoat::styles />` | `@basecoatStyles` | `typeset: bool`, `integrity: bool`, `nonce: string` | Links Basecoat CSS (plus optional `typeset.min.css`), with `sha384` SRI and request CSP nonce. |
+| `<x-basecoat::scripts />` | `@basecoatScripts` | `modules: list`, `chart: bool`, `integrity: bool`, `nonce: string` | Loads `all.min.js` (or `basecoat.min.js` + selected modules + optional `chart.min.js`) and `oxblade-basecoat.min.js` with `data-navigate-once`. |
+| `<x-basecoat::theme-script />` | `@basecoatThemeScript` | `nonce: string` | Inline `<head>` script applying `html.dark` from `localStorage.themeMode` / `prefers-color-scheme` before first paint. |
+| `<x-basecoat::theme-switcher />` | — | Button attributes (`variant`, `size`, `class`) | CSP-safe theme toggle button wired via `data-bc-*` with no inline `onclick`. |
+| `<x-basecoat::direction />` | — | `dir` (`ltr`/`rtl`/`auto`), `lang` | Wraps localized RTL/LTR regions with Basecoat's logical CSS properties. |
 
 ## Pinned assets through Laravel for Rust
 
@@ -27,7 +37,7 @@ Place `@basecoatStyles` in `<head>` and `@basecoatScripts` before `</body>`, or 
 
 Copy all pinned CSS and JS files into your public folder so a reverse proxy or CDN can serve them directly:
 
-```shellscript
+```sh
 cargo run -- basecoat:publish
 cargo run -- basecoat:publish --path public/assets/basecoat --force
 ```
@@ -87,3 +97,10 @@ item keeps its checked state unless the morph supplies a new value. When a
 component root is replaced, the new root starts from its rendered markup.
 If you publish the assets, run `basecoat:publish --force` after upgrading to pick up
 the new companion script.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the crate and configure `BasecoatServiceProvider` or `Options`.
+- [Migrating from Basecoat](migrating-from-basecoat.md) — replace Basecoat CDN links and inline dark-mode snippets with asset directives.
+- [Security](security.md) — CSP `script-src 'nonce-...'` setup and escaping guarantees.
+- [Troubleshooting](troubleshooting.md) — unknown script modules and server-rendered dark mode conflicts.

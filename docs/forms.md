@@ -1,6 +1,6 @@
 # Forms
 
-Build accessible forms with Basecoat labels, text inputs, textareas, checkboxes, radios, switches, sliders, native selects, custom selects, comboboxes, OTP inputs, and field wrappers.
+Build accessible forms with Basecoat labels, inputs, textareas, checkboxes, radios, switches, sliders, selects, comboboxes, OTP inputs, and fields.
 
 ## Labels and native controls
 

@@ -1,6 +1,6 @@
 # Cookbook
 
-Three end-to-end recipes covering real application screens built with `oxblade-basecoat`: a settings form with validation errors, a server-driven data table with filters, and a global command palette.
+Three tested screens built with `oxblade-basecoat`: a settings form with validation errors, a filterable data table, and a command palette.
 
 Every template in this cookbook is compiled and asserted in [`crates/oxblade-basecoat/tests/cookbook.rs`](../crates/oxblade-basecoat/tests/cookbook.rs).
 
@@ -205,3 +205,10 @@ document.addEventListener('keydown', (event) => {
 - `<x-basecoat::command-dialog>` uses `data-bc-backdrop-close="true"` and `<x-basecoat::button data-bc-dialog-open="global-command">` so no inline `onclick` handler is required under strict CSP.
 - Keep only one `<x-basecoat::toaster>` per page because Basecoat's runtime queries `#toaster`.
 - All command labels, keywords, toast titles, and descriptions in `commands` and `toasts` are HTML-escaped on the server.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the crate and register `BasecoatServiceProvider`.
+- [Migrating from Basecoat](migrating-from-basecoat.md) — translate Basecoat HTML and Nunjucks macros to Blade.
+- [Assets and theming](assets-and-theming.md) — configure SRI, CSP nonces, Tailwind CSS v4, and dark mode.
+- [Troubleshooting](troubleshooting.md) — `Error` reference table and common frontend traps.

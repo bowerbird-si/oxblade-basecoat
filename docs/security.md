@@ -1,6 +1,6 @@
 # Security
 
-`oxblade-basecoat` escapes untrusted inputs by default, restricts data-driven attributes and URL schemes, eliminates inline JavaScript handlers for strict CSP, and enforces traversal limits.
+`oxblade-basecoat` escapes inputs by default, allowlists data attributes and URL schemes, eliminates inline JS handlers for CSP, and bounds traversal.
 
 To report a vulnerability privately, follow [SECURITY.md](../SECURITY.md). For the full threat analysis, see [design/threat-model.md](../design/threat-model.md).
 
@@ -23,3 +23,9 @@ To report a vulnerability privately, follow [SECURITY.md](../SECURITY.md). For t
 ## Verification
 
 Two `libFuzzer` targets (`fuzz_attribute_merge` and `fuzz_component_render`) with 22 committed adversarial seeds live in `fuzz/` and replay in CI via `tests/fuzz_corpus.rs`.
+
+## Next steps
+
+- [Assets and theming](assets-and-theming.md) — enable CSP nonces and SRI hashes on Basecoat styles and scripts.
+- [Migrating from Basecoat](migrating-from-basecoat.md) — replace inline `onclick` triggers and raw HTML props with `data-bc-*` and slots.
+- [Troubleshooting](troubleshooting.md) — `Error` lookup table for `UnsafeUrl`, `DisallowedAttribute`, `InvalidId`, and `LimitExceeded`.
