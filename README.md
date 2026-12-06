@@ -35,7 +35,7 @@ See the [guide](docs/index.md).
 <!-- kit:compatibility -->
 | Crate | Framework | MSRV |
 | --- | --- | --- |
-| `oxblade-basecoat` | none | 1.99 |
+| `oxblade-basecoat` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
@@ -43,6 +43,11 @@ See the [guide](docs/index.md).
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`oxblade`](https://github.com/bowerbird-si/oxblade) ([docs](https://oss.bowerbird.si/oxblade/)): core Blade template engine rendering Basecoat components.
+- [`oxblade-icons`](https://github.com/bowerbird-si/oxblade-icons) ([docs](https://oss.bowerbird.si/oxblade-icons/)): inline SVG icons for Basecoat buttons, alerts, and navigation.
+- [`oxblade-adminlte`](https://github.com/bowerbird-si/oxblade-adminlte) ([docs](https://oss.bowerbird.si/oxblade-adminlte/)): adminLTE dashboard layouts and menus for oxblade.
 <!-- /kit:related -->
 
 ## Contributing

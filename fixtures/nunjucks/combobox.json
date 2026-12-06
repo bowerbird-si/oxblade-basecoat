@@ -1,0 +1,52 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/combobox.njk",
+  "macro": "combobox",
+  "cases": [
+    {
+      "id": "single-basic",
+      "input": {
+        "id": "fruit-combo",
+        "name": "fruit",
+        "placeholder": "Choose a fruit",
+        "selected": "apple"
+      },
+      "caller": "<div role=\"option\" data-value=\"apple\">Apple</div><div role=\"option\" data-value=\"banana\">Banana</div>",
+      "html": "<div\n  id=\"fruit-combo\"\n  class=\"combobox \"\n  \n  \n  \n  \n>\n  \n  <input\n    type=\"text\"\n    role=\"combobox\"\n    placeholder=\"Choose a fruit\"\n    autocomplete=\"off\"\n    autocorrect=\"off\"\n    spellcheck=\"false\"\n    aria-autocomplete=\"list\"\n    aria-expanded=\"false\"\n    aria-controls=\"fruit-combo-listbox\"\n    class=\"\"\n    \n  >\n  <svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"combobox-trigger-icon\"><path d=\"m6 9 6 6 6-6\"/></svg>\n  \n  <div\n    id=\"fruit-combo-popover\"\n    data-popover\n    aria-hidden=\"true\"\n    \n  >\n    <div\n      role=\"listbox\"\n      id=\"fruit-combo-listbox\"\n      aria-orientation=\"vertical\"\n      \n      \n    >\n      <div role=\"option\" data-value=\"apple\">Apple</div><div role=\"option\" data-value=\"banana\">Banana</div>\n    </div>\n  </div>\n  <input\n    type=\"hidden\"\n    name=\"fruit\"\n    value='apple'\n    \n  >\n</div>"
+    },
+    {
+      "id": "single-clear-auto-highlight",
+      "input": {
+        "id": "owner-combo",
+        "name": "owner",
+        "placeholder": "Assign owner",
+        "clear": true,
+        "auto_highlight": true,
+        "main_attrs": {
+          "class": "w-64",
+          "data-testid": "owner-box"
+        }
+      },
+      "caller": "<div role=\"option\" data-value=\"u1\">Jane Van Placeholder</div>",
+      "html": "<div\n  id=\"owner-combo\"\n  class=\"combobox w-64\"\n  \n  \n  data-auto-highlight=\"true\"\n  \n    \n  \n    data-testid=\"owner-box\"\n  \n>\n  \n  <div class=\"input-group \">\n    <input\n      type=\"text\"\n      role=\"combobox\"\n      placeholder=\"Assign owner\"\n      autocomplete=\"off\"\n      autocorrect=\"off\"\n      spellcheck=\"false\"\n      aria-autocomplete=\"list\"\n      aria-expanded=\"false\"\n      aria-controls=\"owner-combo-listbox\"\n      \n    >\n    <span role=\"group\" data-align=\"inline-end\">\n      <button type=\"button\" data-clear aria-label=\"Clear selection\">\n        <svg class=\"size-4\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>\n      </button>\n      <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-xs\" aria-label=\"Open suggestions\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-controls=\"owner-combo-listbox\">\n        <svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg>\n      </button>\n    </span>\n  </div>\n  \n  <div\n    id=\"owner-combo-popover\"\n    data-popover\n    aria-hidden=\"true\"\n    \n  >\n    <div\n      role=\"listbox\"\n      id=\"owner-combo-listbox\"\n      aria-orientation=\"vertical\"\n      \n      \n    >\n      <div role=\"option\" data-value=\"u1\">Jane Van Placeholder</div>\n    </div>\n  </div>\n  <input\n    type=\"hidden\"\n    name=\"owner\"\n    value=''\n    \n  >\n</div>"
+    },
+    {
+      "id": "multiple-close-on-select",
+      "input": {
+        "id": "tags-combo",
+        "name": "tags",
+        "multiple": true,
+        "close_on_select": true,
+        "selected": [
+          "rust",
+          "blade"
+        ],
+        "placeholder": "Add tags"
+      },
+      "caller": "<div role=\"option\" data-value=\"rust\">Rust</div><div role=\"option\" data-value=\"blade\">Blade</div>",
+      "html": "<div\n  id=\"tags-combo\"\n  class=\"combobox \"\n  \n  data-close-on-select=\"true\"\n  \n  \n>\n  \n  <input\n    type=\"text\"\n    role=\"combobox\"\n    class=\"\"\n    placeholder=\"Add tags\"\n    autocomplete=\"off\"\n    autocorrect=\"off\"\n    spellcheck=\"false\"\n    aria-autocomplete=\"list\"\n    aria-expanded=\"false\"\n    aria-controls=\"tags-combo-listbox\"\n    \n  >\n  \n  <div\n    id=\"tags-combo-popover\"\n    data-popover\n    aria-hidden=\"true\"\n    \n  >\n    <div\n      role=\"listbox\"\n      id=\"tags-combo-listbox\"\n      aria-orientation=\"vertical\"\n      aria-multiselectable=\"true\"\n      \n    >\n      <div role=\"option\" data-value=\"rust\">Rust</div><div role=\"option\" data-value=\"blade\">Blade</div>\n    </div>\n  </div>\n  <input\n    type=\"hidden\"\n    name=\"tags\"\n    value='[&quot;rust&quot;,&quot;blade&quot;]'\n    \n  >\n</div>"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/command.njk",
+  "macro": "command",
+  "cases": [
+    {
+      "id": "grouped-items",
+      "input": {
+        "id": "cmd-main",
+        "placeholder": "Search commands...",
+        "empty_text": "Nothing matches.",
+        "items": [
+          {
+            "type": "group",
+            "label": "Navigation",
+            "items": [
+              {
+                "type": "item",
+                "label": "Dashboard",
+                "keywords": "home overview"
+              },
+              {
+                "type": "item",
+                "label": "Settings",
+                "attrs": {
+                  "data-shortcut": "G S"
+                }
+              }
+            ]
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "item",
+            "label": "Disabled Action",
+            "disabled": true
+          }
+        ]
+      },
+      "html": "<div\n  id=\"cmd-main\"\n  class=\"command \"\n  aria-label=\"Command menu\"\n  \n>\n  <header>\n    <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search-icon lucide-search\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>\n    <input\n      type=\"text\"\n      id=\"cmd-main-input\"\n      placeholder=\"Search commands...\"\n      autocomplete=\"off\"\n      autocorrect=\"off\"\n      spellcheck=\"false\"\n      aria-autocomplete=\"list\"\n      role=\"combobox\"\n      aria-expanded=\"true\"\n      aria-controls=\"cmd-main-menu\"\n      \n    >\n  </header>\n  <div\n    role=\"menu\"\n    id=\"cmd-main-menu\"\n    aria-orientation=\"vertical\"\n    data-empty=\"Nothing matches.\"\n    class=\"\"\n    \n  >\n    \n      \n  \n    \n    \n      \n      <div\n        role=\"group\"\n        aria-labelledby=\"group-label-cmd-main-items-1\"\n        \n      >\n        <span role=\"heading\" id=\"group-label-cmd-main-items-1\">Navigation</span>\n        \n  \n    \n    \n      \n        <div\n          id=\"cmd-main-items-1-1\"\n          role=\"menuitem\"\n          data-keywords=\"home overview\"\n          \n          \n        >\n          \n          Dashboard\n        </div>\n      \n    \n  \n    \n    \n      \n        <div\n          id=\"cmd-main-items-1-2\"\n          role=\"menuitem\"\n          \n          \n          \n            \n              data-shortcut=\"G S\"\n            \n          \n        >\n          \n          Settings\n        </div>\n      \n    \n  \n\n      </div>\n    \n  \n    \n    \n      <hr role=\"separator\" />\n    \n  \n    \n    \n      \n        <div\n          id=\"cmd-main-items-3\"\n          role=\"menuitem\"\n          \n          aria-disabled=\"true\"\n          \n        >\n          \n          Disabled Action\n        </div>\n      \n    \n  \n\n    \n  </div>\n</div>"
+    }
+  ]
+}

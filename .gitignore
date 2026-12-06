@@ -1,4 +1,8 @@
 /target
+fixtures/node_modules
+
 /conformance/php/vendor
 /fuzz/target
+fixtures/node_modules
+
 /fuzz/corpus/*/.*

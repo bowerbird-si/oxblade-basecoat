@@ -23,9 +23,17 @@ listed = false                  # true once the package's listing on oss.bowerbi
 scorecard_badge = false         # true once an OpenSSF Scorecard report is published
 # twin = "goblade"       # optional, for Rust and Go packages with different names
 
-# [[readme.related]]
-# package = "oxblade-icons"
-# why = "Icon components for oxblade templates"
+[[readme.related]]
+package = "oxblade"
+why = "core Blade template engine rendering Basecoat components"
+
+[[readme.related]]
+package = "oxblade-icons"
+why = "inline SVG icons for Basecoat buttons, alerts, and navigation"
+
+[[readme.related]]
+package = "oxblade-adminlte"
+why = "AdminLTE dashboard layouts and menus for oxblade"
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI

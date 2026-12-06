@@ -1,0 +1,29 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/command.njk",
+  "macro": "command_dialog",
+  "cases": [
+    {
+      "id": "dialog-basic",
+      "input": {
+        "id": "cmd-palette",
+        "open": false,
+        "placeholder": "Type a command...",
+        "empty_text": "No commands found.",
+        "items": [
+          {
+            "type": "item",
+            "label": "New Contact"
+          },
+          {
+            "type": "item",
+            "label": "New Deal"
+          }
+        ]
+      },
+      "html": "<dialog\n  id=\"cmd-palette\"\n  class=\"command-dialog \"\n  aria-label=\"Command menu\"\n  \n  onpointerdown=\"this.dataset.backdropPress = event.target === this\" onclick=\"if (event.target === this && this.dataset.backdropPress === 'true') this.close()\"\n  \n>\n  <div class=\"command\">\n    <header>\n      <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search-icon lucide-search\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>\n      <input\n        type=\"text\"\n        id=\"cmd-palette-input\"\n        placeholder=\"Type a command...\"\n        autocomplete=\"off\"\n        autocorrect=\"off\"\n        spellcheck=\"false\"\n        aria-autocomplete=\"list\"\n        role=\"combobox\"\n        aria-expanded=\"true\"\n        aria-controls=\"cmd-palette-menu\"\n        \n      >\n    </header>\n    <div\n      role=\"menu\"\n      id=\"cmd-palette-menu\"\n      aria-orientation=\"vertical\"\n      data-empty=\"No commands found.\"\n      class=\"\"\n      \n    >\n      \n        \n  \n    \n    \n      \n        <div\n          id=\"cmd-palette-items-1\"\n          role=\"menuitem\"\n          \n          \n          \n        >\n          \n          New Contact\n        </div>\n      \n    \n  \n    \n    \n      \n        <div\n          id=\"cmd-palette-items-2\"\n          role=\"menuitem\"\n          \n          \n          \n        >\n          \n          New Deal\n        </div>\n      \n    \n  \n\n      \n    </div>\n  </div>\n</dialog>"
+    }
+  ]
+}

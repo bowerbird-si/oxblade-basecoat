@@ -1,0 +1,27 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/popover.njk",
+  "macro": "popover",
+  "cases": [
+    {
+      "id": "basic",
+      "input": {
+        "id": "columns-pop",
+        "trigger": "Columns",
+        "trigger_attrs": {
+          "class": "btn",
+          "data-variant": "outline"
+        },
+        "popover_attrs": {
+          "data-side": "bottom",
+          "data-align": "end",
+          "class": "w-72"
+        }
+      },
+      "caller": "<p>Toggle visible columns</p>",
+      "html": "<div\n  id=\"columns-pop\"\n  class=\"popover \"\n  \n>\n  <button\n    id=\"columns-pop-trigger\"\n    type=\"button\"\n    aria-expanded=\"false\"\n    aria-controls=\"columns-pop-popover\"\n    \n      class=\"btn\"\n    \n      data-variant=\"outline\"\n    \n  >\n    Columns\n  </button>\n  <div\n    id=\"columns-pop-popover\"\n    data-popover\n    aria-hidden=\"true\"\n    \n      data-side=\"bottom\"\n    \n      data-align=\"end\"\n    \n      class=\"w-72\"\n    \n  > \n    <p>Toggle visible columns</p>\n  </div>\n</div>"
+    }
+  ]
+}

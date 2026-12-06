@@ -1,0 +1,8 @@
+{
+  "name": "oxblade-basecoat-fixtures",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "nunjucks": "3.2.4"
+  }
+}

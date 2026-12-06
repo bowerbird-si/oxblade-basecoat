@@ -1,0 +1,48 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/dialog.njk",
+  "macro": "dialog",
+  "cases": [
+    {
+      "id": "full-with-trigger-and-footer",
+      "input": {
+        "id": "edit-profile",
+        "trigger": "Edit profile",
+        "title": "Edit profile",
+        "description": "Update your account details.",
+        "footer": "<button type=\"button\" class=\"btn\">Save</button>",
+        "trigger_attrs": {
+          "class": "btn",
+          "data-variant": "outline"
+        },
+        "header_attrs": {
+          "data-section": "hdr"
+        },
+        "body_attrs": {
+          "class": "space-y-4"
+        },
+        "footer_attrs": {
+          "class": "gap-2"
+        },
+        "close_button": true,
+        "close_on_overlay_click": true
+      },
+      "caller": "<p>Profile fields</p>",
+      "html": "<button\n  type=\"button\"\n  onclick=\"document.getElementById('edit-profile').showModal()\"\n  \n    class=\"btn\"\n  \n    data-variant=\"outline\"\n  \n>\n  Edit profile\n</button>\n\n<dialog\n  id=\"edit-profile\"\n  class=\"dialog \"\n  aria-labelledby=\"edit-profile-title\"\n  aria-describedby=\"edit-profile-description\"\n  \n  onpointerdown=\"this.dataset.backdropPress = event.target === this\" onclick=\"if (event.target === this && this.dataset.backdropPress === 'true') this.close()\"\n  \n>\n  <div>\n    \n      <header\n        \n          data-section=\"hdr\"\n        \n      >\n        <h2 id=\"edit-profile-title\">Edit profile</h2>\n        <p id=\"edit-profile-description\">Update your account details.</p>\n      </header>\n    \n    \n      <section\n        \n          class=\"space-y-4\"\n        \n      >\n        <p>Profile fields</p>\n      </section>\n    \n    \n      <footer\n        \n          class=\"gap-2\"\n        \n      >\n        <button type=\"button\" class=\"btn\">Save</button>\n      </footer>\n    \n    \n      <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close dialog\" onclick=\"this.closest('dialog').close()\">\n        <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x-icon lucide-x\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>\n      </button>\n    \n  </div>\n</dialog>"
+    },
+    {
+      "id": "open-no-overlay-close",
+      "input": {
+        "id": "locked-modal",
+        "title": "Confirm deletion",
+        "open": true,
+        "close_button": false,
+        "close_on_overlay_click": false
+      },
+      "caller": "<p>Are you sure?</p>",
+      "html": "<dialog\n  id=\"locked-modal\"\n  class=\"dialog \"\n  aria-labelledby=\"locked-modal-title\"\n  \n  open\n  \n  \n>\n  <div>\n    \n      <header\n        \n      >\n        <h2 id=\"locked-modal-title\">Confirm deletion</h2>\n        \n      </header>\n    \n    \n      <section\n        \n      >\n        <p>Are you sure?</p>\n      </section>\n    \n    \n    \n  </div>\n</dialog>"
+    }
+  ]
+}

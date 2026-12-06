@@ -1,0 +1,58 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/sidebar.njk",
+  "macro": "sidebar",
+  "cases": [
+    {
+      "id": "full-nav",
+      "input": {
+        "id": "app-sidebar",
+        "label": "Primary navigation",
+        "open": true,
+        "side": "left",
+        "header": "<span>Workspace</span>",
+        "footer": "<span>v1.0</span>",
+        "content_attrs": {
+          "class": "scrollbar"
+        },
+        "menu": [
+          {
+            "type": "group",
+            "label": "Main",
+            "items": [
+              {
+                "type": "item",
+                "label": "Leads",
+                "url": "/leads",
+                "current": true
+              },
+              {
+                "type": "submenu",
+                "label": "Settings",
+                "open": true,
+                "items": [
+                  {
+                    "type": "item",
+                    "label": "Users",
+                    "url": "/settings/users"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "item",
+            "label": "Help",
+            "url": "/help"
+          }
+        ]
+      },
+      "html": "<aside\n  id=\"app-sidebar\"\n  class=\"sidebar \"\n  data-side=\"left\"\n  aria-hidden=\"false\"\n  \n  \n>\n  <nav\n    aria-label=\"Primary navigation\"\n  >\n    \n    <header\n      \n    >\n      <span>Workspace</span>\n    </header>\n    \n\n    <section\n      \n        class=\"scrollbar\"\n      \n    >\n      \n        \n  \n    \n\n    \n      \n      <div\n        role=\"group\"\n        aria-labelledby=\"group-label-app-sidebar-content-1\"\n        \n      >\n        \n          <h3 id=\"group-label-app-sidebar-content-1\">Main</h3>\n        \n        <ul>\n          \n  \n    \n\n    \n       <li>\n        <a\n          href=\"/leads\"\n          aria-current=\"page\"\n          \n        >\n          \n          <span>Leads</span>\n        </a>\n       </li>\n    \n  \n    \n\n    \n      <li>\n        <details\n          id=\"submenu-app-sidebar-content-1-2\"\n          open\n          \n        >\n          <summary aria-controls=\"submenu-app-sidebar-content-1-2-content\">\n            \n            <span>Settings</span>\n          </summary>\n          <ul id=\"submenu-app-sidebar-content-1-2-content\">\n            \n  \n    \n\n    \n       <li>\n        <a\n          href=\"/settings/users\"\n          \n          \n        >\n          \n          <span>Users</span>\n        </a>\n       </li>\n    \n  \n\n          </ul>\n        </details>\n      </li>\n    \n  \n\n        </ul>\n      </div>\n    \n  \n    \n\n    \n      <hr role=\"separator\"/>\n    \n  \n    \n\n    \n       <li>\n        <a\n          href=\"/help\"\n          \n          \n        >\n          \n          <span>Help</span>\n        </a>\n       </li>\n    \n  \n\n      \n    </section>\n\n    \n    <footer\n      \n    >\n      <span>v1.0</span>\n    </footer>\n    \n  </nav>\n</aside>"
+    }
+  ]
+}

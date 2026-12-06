@@ -1,0 +1,50 @@
+{
+  "basecoat_version": "1.3.0",
+  "basecoat_commit": "90f3646482571326725038cc93f5ab7c9feb02af",
+  "nunjucks_version": "3.2.4",
+  "upstream": "src/templates/nunjucks/dropdown-menu.njk",
+  "macro": "dropdown_menu",
+  "cases": [
+    {
+      "id": "grouped-actions",
+      "input": {
+        "id": "row-menu",
+        "trigger": "Actions",
+        "trigger_attrs": {
+          "class": "btn",
+          "data-variant": "outline"
+        },
+        "popover_attrs": {
+          "data-align": "end"
+        },
+        "items": [
+          {
+            "type": "group",
+            "label": "Account",
+            "items": [
+              {
+                "type": "item",
+                "label": "Profile"
+              },
+              {
+                "type": "item",
+                "label": "Billing"
+              }
+            ]
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "type": "item",
+            "label": "Archive",
+            "attrs": {
+              "aria-disabled": "true"
+            }
+          }
+        ]
+      },
+      "html": "<div\n  id=\"row-menu\"\n  class=\"dropdown-menu \"\n  \n>\n  <button\n    type=\"button\"\n    id=\"row-menu-trigger\"\n    aria-haspopup=\"menu\"\n    aria-controls=\"row-menu-menu\"\n    aria-expanded=\"false\"\n    \n      class=\"btn\"\n    \n      data-variant=\"outline\"\n    \n  >\n    Actions\n  </button>\n  <div\n    id=\"row-menu-popover\"\n    data-popover\n    aria-hidden=\"true\"\n    \n      data-align=\"end\"\n    \n  >\n    <div\n      role=\"menu\"\n      id=\"row-menu-menu\"\n      aria-labelledby=\"row-menu-trigger\"\n      \n    >\n      \n        \n  \n    \n\n    \n      \n      <div\n        role=\"group\"\n        aria-labelledby=\"group-label-row-menu-items-1\"\n        \n      >\n        <div role=\"heading\" id=\"group-label-row-menu-items-1\">Account</div>\n        \n  \n    \n\n    \n      \n        <div\n          id=\"row-menu-items-1-1\"\n          role=\"menuitem\"\n          \n        >\n          \n          Profile\n        </div>\n      \n    \n  \n    \n\n    \n      \n        <div\n          id=\"row-menu-items-1-2\"\n          role=\"menuitem\"\n          \n        >\n          \n          Billing\n        </div>\n      \n    \n  \n\n      </div>\n    \n  \n    \n\n    \n      <hr role=\"separator\" />\n    \n  \n    \n\n    \n      \n        <div\n          id=\"row-menu-items-3\"\n          role=\"menuitem\"\n          \n            \n              aria-disabled=\"true\"\n            \n          \n        >\n          \n          Archive\n        </div>\n      \n    \n  \n\n      \n    </div>\n  </div>\n</div>"
+    }
+  ]
+}
