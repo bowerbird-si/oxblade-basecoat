@@ -37,7 +37,7 @@ Every template in this cookbook is compiled and asserted in [`crates/oxblade-bas
             />
         </x-basecoat::field>
 
-        <x-basecoat::field id="default-role" label="Default member role">
+        <x-basecoat::field id="default-role-trigger" label="Default member role">
             <x-basecoat::select
                 id="default-role"
                 name="default_role"
@@ -76,7 +76,7 @@ Every template in this cookbook is compiled and asserted in [`crates/oxblade-bas
 
 **How it works and pitfalls:**
 - `<x-basecoat::field>` creates `id="workspace-name-description"` and `id="workspace-name-error"` (`role="alert"`). Keep `aria-describedby` and `:invalid` on `<x-basecoat::input>` so assistive technologies can associate the message with the input.
-- `<x-basecoat::select>` requires an explicit `id` (`default-role`) and escapes every label in `:items`.
+- `<x-basecoat::select>` requires an explicit `id` (`default-role`) and emits its trigger button with `id="default-role-trigger"`. Point `<x-basecoat::field>` at `default-role-trigger` so clicking the `<label>` focuses the operable button. Every label in `:items` is escaped.
 - `<x-basecoat::button data-bc-dialog-open="delete-workspace">` opens `<x-basecoat::alert-dialog>` without inline `onclick`.
 
 ## Data table with filter sheet and column popover
@@ -95,16 +95,18 @@ Every template in this cookbook is compiled and asserted in [`crates/oxblade-bas
 
             <div class="flex items-center gap-2">
                 <x-basecoat::sheet id="contacts-filters" trigger="Filters" title="Filter contacts" side="right">
-                    <x-basecoat::field id="filter-status" label="Status">
-                        <x-basecoat::native-select id="filter-status" name="status">
-                            <option value="">All statuses</option>
-                            <option value="active">Active</option>
-                            <option value="archived">Archived</option>
-                        </x-basecoat::native-select>
-                    </x-basecoat::field>
+                    <form id="contacts-filter-form" method="GET" action="/contacts">
+                        <x-basecoat::field id="filter-status" label="Status">
+                            <x-basecoat::native-select id="filter-status" name="status">
+                                <option value="">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="archived">Archived</option>
+                            </x-basecoat::native-select>
+                        </x-basecoat::field>
+                    </form>
                     <x-slot:footer>
                         <x-basecoat::button variant="outline" data-bc-dialog-close="true">Close</x-basecoat::button>
-                        <x-basecoat::button type="submit">Apply filters</x-basecoat::button>
+                        <x-basecoat::button type="submit" form="contacts-filter-form">Apply filters</x-basecoat::button>
                     </x-slot:footer>
                 </x-basecoat::sheet>
 
@@ -185,6 +187,18 @@ Every template in this cookbook is compiled and asserted in [`crates/oxblade-bas
 />
 
 <x-basecoat::toaster align="end" :toasts="toasts" />
+```
+
+Bind `Cmd+K` / `Ctrl+K` in your external application JavaScript bundle so the shortcut works without inline script handlers:
+
+```javascript
+document.addEventListener('keydown', (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    const dialog = document.getElementById('global-command');
+    if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
+  }
+});
 ```
 
 **How it works and pitfalls:**

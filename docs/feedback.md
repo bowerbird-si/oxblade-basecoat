@@ -4,7 +4,7 @@ Communicate status and progress using Basecoat alerts, badges, toasts, progress 
 
 ## Alert (`<x-basecoat::alert>`)
 
-Renders `<div class="alert">` with `role="status"` by default, or `role="alert"` and `class="alert-destructive"` when `variant="destructive"`.
+Renders `<div class="alert">` with `role="status"` by default, or `role="alert"` and `data-variant="destructive"` when `variant="destructive"`.
 
 - Props: `variant` (`default` or `destructive`), `title`, `description`.
 - Slots: `<x-slot:icon>`, `<x-slot:title>`, default slot (overrides `description` when non-empty).

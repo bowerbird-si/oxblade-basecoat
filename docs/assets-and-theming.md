@@ -4,7 +4,7 @@ Serve pinned Basecoat v1.3.0 CSS and JavaScript through Laravel for Rust, publis
 
 ## Pinned assets through Laravel for Rust
 
-`BasecoatServiceProvider` embeds 22 pinned assets from Basecoat v1.3.0 (plus `oxblade-basecoat.min.js`) and mounts them at `/vendor/basecoat/...`.
+`BasecoatServiceProvider` embeds 22 pinned assets (20 upstream Basecoat v1.3.0 files plus 2 companion script files, `oxblade-basecoat.js` and `oxblade-basecoat.min.js`) and mounts them at `/vendor/basecoat/...`.
 
 Place `@basecoatStyles` in `<head>` and `@basecoatScripts` before `</body>`, or use the component tags when passing options:
 

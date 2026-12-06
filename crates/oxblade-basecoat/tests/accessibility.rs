@@ -162,6 +162,7 @@ fn named(el: &Element) -> bool {
 }
 
 fn audit(root: &Element, context: &str) -> BTreeSet<String> {
+    html::assert_label_targets(root, context);
     let mut ids = BTreeSet::new();
     for element in root.elements() {
         assert!(

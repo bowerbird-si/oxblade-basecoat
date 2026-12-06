@@ -17,8 +17,8 @@ use crate::{
     error::render_error,
     html::{
         AttrDefault::{self, Bool, Omit, Text},
-        MAX_DEPTH, MAX_ITEMS, merge_attributes, render_secondary_attrs, validate_id, write_slot,
-        write_slot_or_prop,
+        MAX_DEPTH, MAX_ITEMS, merge_attributes, render_component_attrs, render_secondary_attrs, validate_id,
+        write_slot, write_slot_or_prop,
     },
     icons,
 };
@@ -61,25 +61,36 @@ fn tag(out: &mut Output, name: &str, attrs: &str) -> Result<()> {
     out.raw(">")
 }
 
-// Generated IDs are part of the relationships between elements, not customization points.
-fn check_id_override(name: &str, value: Option<&str>, defaults: &Defaults<'_>) -> Result<()> {
-    if name.eq_ignore_ascii_case("id") {
-        let id = validate_id(value.ok_or(Error::InvalidId)?)?;
-        if defaults
-            .iter()
-            .any(|(name, attr)| matches!(attr, Text(expected) if *name == "id" && id != *expected))
-        {
-            return Err(Error::InvalidConfig("an attribute cannot replace a component ID").into());
-        }
+// Reserve relationships and behavior even when their default is omitted.
+fn filter_reserved(attrs: &Attrs, reserved: &[&str]) -> Result<Attrs> {
+    if attrs.len() > MAX_ITEMS {
+        return Err(Error::LimitExceeded("too many secondary attributes").into());
     }
-    Ok(())
+    let mut supplied = Attrs::new();
+    for (name, value) in attrs {
+        if value.is_array() || value.is_object() {
+            return Err(Error::InvalidAttributeValue.into());
+        }
+        if reserved.iter().any(|key| key.eq_ignore_ascii_case(name)) {
+            continue;
+        }
+        if name.eq_ignore_ascii_case("id") {
+            validate_id(value.as_str().ok_or(Error::InvalidId)?)?;
+        }
+        supplied.insert(name.clone(), value.clone());
+    }
+    Ok(supplied)
 }
 
-fn secondary(out: &mut Output, name: &str, attrs: &Attrs, defaults: &Defaults<'_>) -> Result<()> {
-    for (name, value) in attrs {
-        check_id_override(name, value.as_str(), defaults)?;
-    }
-    tag(out, name, &render_secondary_attrs(attrs, defaults)?)
+fn secondary(
+    out: &mut Output,
+    name: &str,
+    attrs: &Attrs,
+    reserved: &[&str],
+    defaults: &Defaults<'_>,
+) -> Result<()> {
+    let attrs = filter_reserved(attrs, reserved)?;
+    tag(out, name, &render_component_attrs(&attrs, defaults)?)
 }
 
 fn root(
@@ -87,32 +98,31 @@ fn root(
     cx: &ComponentContext<'_, '_>,
     name: &str,
     attrs: &Attrs,
+    reserved: &[&str],
     defaults: &Defaults<'_>,
 ) -> Result<()> {
     // The typed ID has already been consumed. Do not let a forwarded bag replace it.
     let template = cx.attributes().filter(|_, name| !name.eq_ignore_ascii_case("id"));
+    let attrs = filter_reserved(attrs, reserved)?;
     if attrs.is_empty() {
         return tag(out, name, &merge_attributes(&template, defaults)?);
     }
 
     // Validate the data-driven map independently before combining it with template attributes,
     // which can use a broader set of names. The primary merger expects escaped bag values.
-    render_secondary_attrs(attrs, &[])?;
+    render_secondary_attrs(&attrs, &[])?;
     let mut mapped = IndexMap::new();
     for (name, value) in attrs {
-        check_id_override(name, value.as_str(), defaults)?;
-        if let Some(value) = match value {
-            Value::String(value) => Some(AttributeValue::Text(e(value))),
+        let value = match value {
+            Value::String(value) => AttributeValue::Text(e(&value)),
             Value::Bool(value) if name.to_ascii_lowercase().starts_with("aria-") => {
-                Some(AttributeValue::Text(value.to_string()))
+                AttributeValue::Text(value.to_string())
             }
-            Value::Bool(value) => Some(AttributeValue::Bool(*value)),
-            Value::Null => Some(AttributeValue::Null),
-            Value::Number(value) => Some(AttributeValue::Text(value.to_string())),
-            _ => None,
-        } {
-            mapped.insert(name.to_ascii_lowercase(), value);
-        }
+            Value::Bool(value) => AttributeValue::Bool(value),
+            Value::Number(value) => AttributeValue::Text(value.to_string()),
+            _ => AttributeValue::Null,
+        };
+        mapped.insert(name.to_ascii_lowercase(), value);
     }
     let template = AttributeBag::new(
         template
@@ -208,10 +218,15 @@ impl PickerIds {
         multiple: bool,
         labelled_by: Option<&str>,
     ) -> Result<()> {
+        let mut reserved = vec!["id", "role", "aria-orientation", "aria-multiselectable"];
+        if labelled_by.is_some() {
+            reserved.push("aria-labelledby");
+        }
         secondary(
             out,
             "div",
             attrs,
+            &reserved,
             &[
                 ("role", Text("listbox")),
                 ("id", Text(&self.listbox)),
@@ -234,6 +249,7 @@ fn popover_panel(
         out,
         "div",
         attrs,
+        &["id", "data-popover", "aria-hidden"],
         &[
             ("id", Text(id)),
             ("data-popover", Bool(true)),
@@ -249,6 +265,7 @@ fn hidden_input(out: &mut Output, attrs: &Attrs, name: Option<&str>, value: &str
         out,
         "input",
         attrs,
+        &["type", "name", "value"],
         &[
             ("type", Text("hidden")),
             ("name", name.into()),
@@ -408,6 +425,7 @@ impl Item<'_> {
                     out,
                     "div",
                     attrs,
+                    &["role", "aria-labelledby"],
                     &[("role", Text("group")), ("aria-labelledby", Text(id))],
                 )?;
                 heading(out, Some(id), label)?;
@@ -428,6 +446,7 @@ impl Item<'_> {
                     out,
                     "div",
                     attrs,
+                    &["id", "role", "data-value", "aria-selected", "aria-disabled"],
                     &option_defaults(Some(id), *value, *selected, *disabled),
                 )?;
                 out.escaped(label)?;
@@ -506,6 +525,7 @@ impl Select {
             cx,
             "div",
             &self.main_attrs,
+            &["id"],
             &[
                 ("id", Text(id)),
                 ("class", Text("select")),
@@ -521,6 +541,7 @@ impl Select {
             out,
             "button",
             &self.trigger_attrs,
+            &["id", "aria-haspopup", "aria-expanded", "aria-controls", "type"],
             &[
                 ("type", Text("button")),
                 ("class", Text("btn-outline btn")),
@@ -567,13 +588,9 @@ impl Select {
             entries
         };
         let value = hidden_value(value_entries, entries, self.multiple, object)?;
-        // The select macro's name and value are controlled by the props, not the attribute map.
-        render_secondary_attrs(&self.input_attrs, &[])?;
-        let mut attrs = self.input_attrs.clone();
-        attrs.retain(|name, _| !name.eq_ignore_ascii_case("name") && !name.eq_ignore_ascii_case("value"));
         hidden_input(
             out,
-            &attrs,
+            &self.input_attrs,
             Some(present(self.name.as_deref()).unwrap_or(&name)),
             &value,
         )?;
@@ -679,6 +696,7 @@ impl Combobox {
             cx,
             "div",
             &self.main_attrs,
+            &["id", "data-format", "data-close-on-select", "data-auto-highlight"],
             &[
                 ("id", Text(id)),
                 ("class", Text("combobox")),
@@ -719,13 +737,14 @@ impl Combobox {
                     true
                 }
             });
-            secondary(out, "div", &wrapper, &[("class", Text("input-group"))])?;
+            secondary(out, "div", &wrapper, &[], &[("class", Text("input-group"))])?;
         }
         // In multiple mode Basecoat wraps the input and populates the chips at initialization.
         secondary(
             out,
             "input",
             &attrs,
+            &["role", "aria-autocomplete", "aria-expanded", "aria-controls"],
             &[
                 ("type", Text("text")),
                 ("role", Text("combobox")),
@@ -749,6 +768,7 @@ impl Combobox {
                 out,
                 "button",
                 &Attrs::new(),
+                &[],
                 &[
                     ("type", Text("button")),
                     ("class", Text("btn")),
@@ -804,12 +824,14 @@ impl Popover {
             cx,
             "div",
             &self.main_attrs,
+            &["id"],
             &[("id", Text(id)), ("class", Text("popover"))],
         )?;
         secondary(
             out,
             "button",
             &self.trigger_attrs,
+            &["id", "type", "aria-expanded", "aria-controls"],
             &[
                 ("id", Text(&trigger)),
                 ("type", Text("button")),
@@ -856,6 +878,8 @@ struct DialogParts<'a> {
     footer_attrs: &'a Attrs,
 }
 
+const DIALOG_TRIGGER_RESERVED: &[&str] = &["type", "data-bc-dialog-open"];
+
 impl DialogParts<'_> {
     fn render(&self, cx: &ComponentContext<'_, '_>, out: &mut Output, kind: DialogKind) -> Result<()> {
         let id = validate_id(self.id)?;
@@ -878,12 +902,16 @@ impl DialogParts<'_> {
                 out,
                 "button",
                 self.trigger_attrs,
+                DIALOG_TRIGGER_RESERVED,
                 &[("type", Text("button")), ("data-bc-dialog-open", Text(id))],
             )?;
             write_slot_or_prop(out, cx, "trigger", self.trigger)?;
             close(out, "button")?;
         } else {
-            render_secondary_attrs(self.trigger_attrs, &[])?;
+            render_secondary_attrs(
+                &filter_reserved(self.trigger_attrs, DIALOG_TRIGGER_RESERVED)?,
+                &[],
+            )?;
         }
 
         root(
@@ -891,6 +919,15 @@ impl DialogParts<'_> {
             cx,
             "dialog",
             self.dialog_attrs,
+            &[
+                "id",
+                "role",
+                "aria-labelledby",
+                "aria-describedby",
+                "open",
+                "data-bc-backdrop-close",
+                "data-drawer-initialized",
+            ],
             &[
                 ("id", Text(id)),
                 ("class", Text(class)),
@@ -923,6 +960,7 @@ impl DialogParts<'_> {
                 out,
                 "button",
                 &Attrs::new(),
+                &[],
                 &[
                     ("type", Text("button")),
                     ("class", Text("btn")),
@@ -947,17 +985,17 @@ impl DialogParts<'_> {
         description: Option<&str>,
     ) -> Result<()> {
         if title.is_none() && description.is_none() && !has_content(cx, "header", None) {
-            render_secondary_attrs(self.header_attrs, &[])?;
+            render_secondary_attrs(&filter_reserved(self.header_attrs, &["id"])?, &[])?;
             return Ok(());
         }
-        secondary(out, "header", self.header_attrs, &[])?;
+        secondary(out, "header", self.header_attrs, &["id"], &[])?;
         write_slot(out, cx, "header")?;
         for (id, tag, slot, prop) in [
             (title, "h2", "title", self.title),
             (description, "p", "description", self.description),
         ] {
             if let Some(id) = id {
-                secondary(out, tag, &Attrs::new(), &[("id", Text(id))])?;
+                secondary(out, tag, &Attrs::new(), &[], &[("id", Text(id))])?;
                 write_slot_or_prop(out, cx, slot, prop)?;
                 close(out, tag)?;
             }
@@ -975,7 +1013,7 @@ fn slot_section(
     attrs: &Attrs,
 ) -> Result<()> {
     if has_content(cx, slot, prop) {
-        secondary(out, name, attrs, &[])?;
+        secondary(out, name, attrs, &[], &[])?;
         write_slot_or_prop(out, cx, slot, prop)?;
         close(out, name)?;
     } else {

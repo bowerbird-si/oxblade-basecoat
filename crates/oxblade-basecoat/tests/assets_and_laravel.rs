@@ -46,6 +46,18 @@ fn pinned_upstream_assets_match_the_spec() {
 }
 
 #[test]
+fn both_companion_assets_guard_show_modal_for_already_open_dialogs() {
+    for (path, guarded_call) in [
+        ("js/oxblade-basecoat.js", "!dialog.open) dialog.showModal()"),
+        (COMPANION, "!r.open&&r.showModal()"),
+    ] {
+        let source = std::str::from_utf8(assets::get(path).unwrap().bytes).unwrap();
+        assert!(source.contains(guarded_call), "{path}: missing open-state guard");
+        assert_eq!(source.matches(".showModal(").count(), 1, "{path}");
+    }
+}
+
+#[test]
 fn default_components_and_directives_match() {
     let blade = register_with(Environment::builder(MemoryLoader::new()), &Options::default())
         .unwrap()

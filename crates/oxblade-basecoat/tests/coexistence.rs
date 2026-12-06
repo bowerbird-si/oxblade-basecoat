@@ -6,6 +6,7 @@ mod html;
 use html::{Element, Node, parse};
 use oxblade::{
     engine::Environment,
+    error::ErrorKind,
     loader::MemoryLoader,
     value::{Value, ValueMap},
 };
@@ -160,5 +161,34 @@ fn crm_grid_preserves_framework_attributes_and_separates_slots_from_data() {
                 assert_eq!(element.attr(attr), None, "{direction}: {element:?}");
             }
         }
+    }
+}
+
+#[test]
+fn template_htmx_directives_pass_through_but_data_map_directives_do_not() {
+    let env = register(Environment::builder(MemoryLoader::new()))
+        .unwrap()
+        .build();
+    let markup = env
+        .render_str(
+            r##"<x-basecoat::button data-hx-get="/contacts" hx-target="#rows">Reload</x-basecoat::button>"##,
+            Default::default(),
+        )
+        .unwrap();
+    let root = parse(&markup).unwrap();
+    let button = root.elements().find(|el| el.tag == "button").unwrap();
+    assert_eq!(button.attr("data-hx-get"), Some("/contacts"));
+    assert_eq!(button.attr("hx-target"), Some("#rows"));
+
+    for name in ["data-hx-get", "Data-Hx-Post", "data-bc-dialog-open"] {
+        let attrs = json!({ (name): "/contacts" });
+        let result = env.render_str(
+            r#"<x-basecoat::popover id="contacts" :trigger-attrs="attrs" />"#,
+            ValueMap::from([("attrs".into(), Value::Json(&attrs))]),
+        );
+        assert!(
+            matches!(result, Err(error) if error.kind == ErrorKind::Render),
+            "{name}"
+        );
     }
 }

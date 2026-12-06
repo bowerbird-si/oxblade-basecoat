@@ -13,8 +13,8 @@ use oxblade_basecoat::{
     Options, components,
     html::{
         AttrDefault::{Bool, Text},
-        MAX_ITEMS, merge_and_render_attributes, render_secondary_attrs, validate_attr_name, validate_id,
-        validate_url,
+        MAX_ITEMS, is_allowed_secondary_attr, merge_and_render_attributes, render_secondary_attrs,
+        validate_attr_name, validate_id, validate_url,
     },
     register, register_with,
 };
@@ -326,4 +326,25 @@ fn secondary_maps_have_one_escaped_value_per_allowed_name() -> Result<()> {
     assert!(validate_attr_name("").is_err());
     assert!(validate_attr_name("data-\nname").is_err());
     Ok(())
+}
+
+#[test]
+fn secondary_maps_reject_framework_behavior_hooks() {
+    for name in [
+        "data-hx-get",
+        "DATA-HX-POST",
+        "Data-Hx-Post",
+        "data-bc-dialog-open",
+        "DATA-BC-THEME-TOGGLE",
+    ] {
+        assert!(!is_allowed_secondary_attr(name), "{name}");
+        let result = render_secondary_attrs(&IndexMap::from([(name.into(), json!("x"))]), &[]);
+        assert!(
+            matches!(result, Err(error) if error.kind == ErrorKind::Render),
+            "{name}"
+        );
+    }
+    for name in ["data-testid", "DATA-HX", "aria-label"] {
+        assert!(is_allowed_secondary_attr(name), "{name}");
+    }
 }

@@ -31,7 +31,7 @@ This threat model's HTML-escaping and URL-validation guarantees apply to **serve
 - **Vector:** Untrusted data supplied to `:main-attrs`, `:trigger-attrs`, `:popover-attrs`, `:menu-attrs`, `:input-attrs`, `:listbox-attrs`, `:hidden-input-attrs`, `:dialog-attrs`, `:header-attrs`, `:body-attrs`, `:footer-attrs`, `:tablist-attrs`, `:tab-attrs`, `:panel-attrs`, `:sidebar-attrs`, `:nav-attrs`, `:content-attrs`, or `:attrs` attempts to inject `onclick`, `onerror`, `onfocus`, `srcdoc`, `formaction`, duplicate attributes, or malformed attribute names containing whitespace, quotes, `=`, `/`, `<`, or `>`.
 - **Mitigation:**
   - Every attribute name is validated against the HTML5 attribute-name rule (non-empty; no ASCII control chars, whitespace, `/`, `=`, `"`, `'`, `<`, `>`).
-  - Data-driven secondary attribute maps enforce an explicit safe attribute allowlist (standard structural/form/accessibility attributes plus `data-*` and `aria-*`) and unconditionally reject all `on*` event handlers, `srcdoc`, and `formaction`.
+  - Data-driven secondary attribute maps enforce an explicit safe attribute allowlist (standard structural/form/accessibility attributes plus `aria-*` and plain `data-*`) and unconditionally reject all `on*` event handlers, `srcdoc`, `formaction`, `data-hx-*` (HTMX directives), and `data-bc-*` (companion hooks). Component-owned relationship attributes (`id`, `aria-controls`, `aria-labelledby`, `aria-describedby`, `role`, `data-popover`, `data-bc-*`) are reserved and cannot be overwritten by secondary maps.
   - Structured toast `action.onclick` / `cancel.onclick` fields from upstream Basecoat macros are ignored/rejected rather than emitted.
   - Duplicate attributes are prevented by single-map merging before serialization.
 

@@ -9,7 +9,7 @@ Renders `<button type="button" class="btn">` by default, or `<a href="..." class
 | Prop | Values | Default |
 | --- | --- | --- |
 | `variant` | `primary`, `secondary`, `outline`, `ghost`, `link`, `destructive` | omitted (primary) |
-| `size` | `sm`, `lg`, `icon`, `icon-sm`, `icon-lg`, `sm-icon`, `lg-icon` | omitted |
+| `size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`, `sm-icon`, `lg-icon` | omitted |
 | `href` | Validated relative or `http`/`https`/`mailto`/`tel` URL | `None` |
 
 Named slots: `<x-slot:icon>` renders before the default slot.
@@ -58,8 +58,8 @@ Renders `<button type="button" class="btn" aria-pressed="true|false">`.
 
 Renders `<fieldset class="button-group" role="group">`.
 
-- `variant`: `default`, `ghost`, or `outline`.
-- `size`: `sm`, `lg`, `icon`, `icon-sm`, `icon-lg`.
+- `variant`: `ghost` or `outline`.
+- `size`: `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`.
 - `orientation`: `horizontal` or `vertical`.
 
 ```blade
@@ -75,7 +75,7 @@ Renders `<fieldset class="button-group" role="group">`.
 Renders an accessible icon button with `data-bc-theme-toggle` (handled by `oxblade-basecoat.min.js` without inline `onclick`) and sun/moon icons that switch with `html.dark`.
 
 - `label`: accessible label and tooltip text (default `"Toggle dark mode"`).
-- `side`: tooltip side (`top`, `bottom`, `left`, `right`, `inline-start`, `inline-end`; default `"bottom"`).
+- `side`: tooltip side (`top`, `right`, `bottom`, `left`; default `"bottom"`).
 - Slots: `<x-slot:light>` and `<x-slot:dark>` override the built-in sun and moon SVGs.
 
 ```blade

@@ -45,7 +45,17 @@ fn assert_markup(markup: &str) -> Element {
             "unrendered component: {element:?}"
         );
     }
+    html::assert_label_targets(&root, "published example");
     root
+}
+
+fn assert_label(root: &Element, id: &str, tag: &str) {
+    assert!(
+        root.elements()
+            .any(|el| el.tag == "label" && el.attr("for") == Some(id)),
+        "missing label for={id:?}"
+    );
+    assert_eq!(by_id(root, id).tag, tag);
 }
 
 fn by_id<'a>(root: &'a Element, id: &str) -> &'a Element {
@@ -72,8 +82,9 @@ fn settings_form_with_and_without_validation_errors() -> Result<()> {
             ]),
         )?;
         let root = assert_markup(&markup);
+        assert_label(&root, "workspace-name", "input");
+        assert_label(&root, "default-role-trigger", "button");
         let input = by_id(&root, "workspace-name");
-        assert_eq!(input.tag, "input");
         assert_eq!(input.attr("value"), Some("Example Studio"));
         assert_eq!(input.attr("aria-invalid"), error.map(|_| "true"));
         assert_eq!(
@@ -157,7 +168,17 @@ fn contacts_table_renders_distinct_actions_and_pagination() -> Result<()> {
         );
         assert!(markup.contains(name));
     }
-    assert_eq!(by_id(&root, "contacts-filters").tag, "dialog");
+    let sheet = by_id(&root, "contacts-filters");
+    assert_eq!(sheet.tag, "dialog");
+    let form = by_id(sheet, "contacts-filter-form");
+    assert_eq!(form.tag, "form");
+    assert_eq!(form.attr("method"), Some("GET"));
+    assert_label(form, "filter-status", "select");
+    assert!(sheet.elements().any(|el| el.tag == "button"
+        && el.attr("type") == Some("submit")
+        && el.attr("form") == Some("contacts-filter-form")
+        && el.children == [Node::Text("Apply filters".into())]));
+
     let popover = by_id(&root, "contacts-columns");
     assert_eq!(popover.tag, "div");
     assert_eq!(popover.attr("class"), Some("popover"));

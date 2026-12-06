@@ -30,7 +30,7 @@
       const id = opener.getAttribute('data-bc-dialog-open');
       if (id) {
         const dialog = document.getElementById(id);
-        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+        if (dialog instanceof HTMLDialogElement && !dialog.open) dialog.showModal();
       }
       return;
     }

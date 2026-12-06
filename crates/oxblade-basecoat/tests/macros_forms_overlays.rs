@@ -1,5 +1,8 @@
 //! Exercise the Basecoat form and overlay macros through Blade component rendering.
 
+#[path = "support/html.rs"]
+mod html;
+
 use oxblade::{
     engine::Environment,
     error::{Error, ErrorKind, Result},
@@ -351,7 +354,6 @@ fn validates_ids_choices_attribute_maps_and_tree_limits() -> Result<()> {
         r#"<x-bc-select id="ok" :main-attrs="['ONCLICK' => 'bad']" />"#,
         r#"<x-bc-combobox id="ok" :input-attrs="['onfocus' => 'bad']" :clear="true" />"#,
         r#"<x-bc-popover id="ok" :popover-attrs="['href' => 'javascript:bad']" />"#,
-        r#"<x-bc-popover id="ok" :trigger-attrs="['id' => 'another']" />"#,
         r#"<x-bc-dialog id="ok" :footer-attrs="['srcdoc' => 'bad']" />"#,
         r#"<x-bc-dialog id="ok" :dialog-attrs="['src' => '//host/path']" />"#,
         r#"<x-bc-select id="ok" :items="[['type' => 'item', 'attrs' => ['onmouseover' => 'bad']]]" />"#,
@@ -378,5 +380,151 @@ fn validates_ids_choices_attribute_maps_and_tree_limits() -> Result<()> {
             "{result:?}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn picker_and_popover_maps_preserve_owned_attributes_and_allow_customization() -> Result<()> {
+    let env = blade()?;
+    let popover = json!({
+        "ID": null, "DATA-POPOVER": false, "Aria-Hidden": null,
+        "data-side": "top", "data-align": "end",
+    });
+    let listbox = json!({"ID": null, "Role": "spoofed", "Aria-Orientation": null});
+    let hidden = json!({"TYPE": "text", "NaMe": null, "VALUE": "spoofed", "data-testid": "payload"});
+    let input = json!({
+        "Role": null, "Aria-Autocomplete": null, "ARIA-EXPANDED": true,
+        "Aria-Controls": null, "aria-label": "Find a stage",
+    });
+    let trigger = json!({
+        "ID": "spoofed", "TYPE": "submit", "ARIA-HASPOPUP": null,
+        "ARIA-EXPANDED": true, "Aria-Controls": null, "class": "extra",
+    });
+    let select_listbox = json!({"Aria-Labelledby": null});
+    let main = json!({
+        "ID": null, "Data-Format": "spoofed", "DATA-CLOSE-ON-SELECT": null,
+        "DATA-AUTO-HIGHLIGHT": true, "data-testid": "combo",
+    });
+    let select_main = json!({"ID": "spoofed"});
+    let markup = env.render_str(
+        concat!(
+            r#"<x-basecoat::select id="stage" name="stage" selected="yes" :main-attrs="select_main" :trigger-attrs="trigger" :listbox-attrs="select_listbox" :popover-attrs="popover" :input-attrs="hidden" />"#,
+            r#"<x-basecoat::combobox id="search" name="search" selected="yes" :multiple="true" :close-on-select="true" :main-attrs="main" :input-attrs="input" :popover-attrs="popover" :listbox-attrs="listbox" :hidden-input-attrs="hidden" />"#,
+            r#"<x-basecoat::popover id="menu" :main-attrs="select_main" trigger="Menu" :trigger-attrs="trigger" :popover-attrs="popover" />"#,
+        ),
+        ValueMap::from_iter([
+            ("popover", &popover), ("listbox", &listbox), ("hidden", &hidden),
+            ("input", &input), ("trigger", &trigger), ("main", &main),
+            ("select_listbox", &select_listbox), ("select_main", &select_main),
+        ].into_iter().map(|(key, value)| (key.into(), Value::Json(value)))),
+    )?;
+    let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+    let find = |name, value| {
+        root.elements()
+            .find(|el| el.attr(name) == Some(value))
+            .unwrap_or_else(|| panic!("missing {name}={value:?} in {markup}"))
+    };
+    for (id, controls) in [
+        ("stage-trigger", "stage-listbox"),
+        ("menu-trigger", "menu-popover"),
+    ] {
+        let button = find("id", id);
+        assert_eq!(button.tag, "button");
+        assert_eq!(button.attr("type"), Some("button"));
+        assert_eq!(button.attr("aria-expanded"), Some("false"));
+        assert_eq!(button.attr("aria-controls"), Some(controls));
+        assert!(
+            button
+                .attr("class")
+                .is_some_and(|class| class.split_whitespace().any(|c| c == "extra"))
+        );
+    }
+    assert_eq!(find("id", "stage-trigger").attr("aria-haspopup"), Some("listbox"));
+    assert_eq!(
+        find("id", "stage-listbox").attr("aria-labelledby"),
+        Some("stage-trigger")
+    );
+    for id in ["stage-popover", "search-popover", "menu-popover"] {
+        let panel = find("id", id);
+        assert!(panel.attr("data-popover").is_some());
+        assert_eq!(panel.attr("aria-hidden"), Some("true"));
+        assert_eq!(panel.attr("data-side"), Some("top"));
+        assert_eq!(panel.attr("data-align"), Some("end"));
+    }
+    let combo = find("id", "search");
+    assert_eq!(combo.attr("data-testid"), Some("combo"));
+    assert_eq!(combo.attr("data-format"), None);
+    assert_eq!(combo.attr("data-auto-highlight"), None);
+    assert_eq!(combo.attr("data-close-on-select"), Some("true"));
+    let input = find("role", "combobox");
+    assert_eq!(input.attr("aria-label"), Some("Find a stage"));
+    assert_eq!(input.attr("aria-autocomplete"), Some("list"));
+    assert_eq!(input.attr("aria-expanded"), Some("false"));
+    assert_eq!(input.attr("aria-controls"), Some("search-listbox"));
+    assert_eq!(find("id", "search-listbox").attr("role"), Some("listbox"));
+    assert_eq!(
+        find("id", "search-listbox").attr("aria-orientation"),
+        Some("vertical")
+    );
+    for (name, value) in [("stage", "yes"), ("search", r#"["yes"]"#)] {
+        assert_eq!(find("id", name).tag, "div");
+        let hidden = find("name", name);
+        assert_eq!(hidden.tag, "input");
+        assert_eq!(hidden.attr("type"), Some("hidden"));
+        assert_eq!(hidden.attr("value"), Some(value));
+        assert_eq!(hidden.attr("data-testid"), Some("payload"));
+    }
+    assert_eq!(find("id", "menu").tag, "div");
+    assert!(!markup.contains("spoofed"));
+    Ok(())
+}
+
+#[test]
+fn dialog_maps_cannot_replace_open_state_relationships_or_companion_hooks() -> Result<()> {
+    let env = blade()?;
+    let trigger = json!({"TYPE": null, "DATA-BC-DIALOG-OPEN": "spoofed", "aria-label": "Show"});
+    let dialog = json!({
+        "ID": null, "ROLE": null, "ARIA-LABELLEDBY": "spoofed", "Aria-Describedby": null,
+        "OPEN": null, "Data-BC-Backdrop-Close": null, "data-testid": "dialog",
+    });
+    for kind in ["dialog", "alert-dialog", "drawer", "sheet"] {
+        let markup = env.render_str(
+            &format!(r#"<x-basecoat::{kind} id="already-open" :open="true" trigger="Open" title="Title" description="Description" :trigger-attrs="trigger" :dialog-attrs="dialog" />"#),
+            ValueMap::from([
+                ("trigger".into(), Value::Json(&trigger)),
+                ("dialog".into(), Value::Json(&dialog)),
+            ]),
+        )?;
+        let root = html::parse(&markup).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        let trigger = root
+            .elements()
+            .find(|el| el.attr("aria-label") == Some("Show"))
+            .unwrap_or_else(|| panic!("{kind}: no trigger"));
+        assert_eq!(trigger.attr("type"), Some("button"));
+        assert_eq!(trigger.attr("data-bc-dialog-open"), Some("already-open"));
+        let dialog = root
+            .elements()
+            .find(|el| el.tag == "dialog")
+            .unwrap_or_else(|| panic!("{kind}: no dialog"));
+        assert_eq!(dialog.attr("id"), Some("already-open"));
+        assert_eq!(dialog.attr("open"), Some("open"));
+        assert_eq!(dialog.attr("data-testid"), Some("dialog"));
+        assert_eq!(dialog.attr("aria-labelledby"), Some("already-open-title"));
+        assert_eq!(dialog.attr("aria-describedby"), Some("already-open-description"));
+        let alert = kind == "alert-dialog";
+        assert_eq!(dialog.attr("role"), alert.then_some("alertdialog"));
+        assert_eq!(dialog.attr("data-bc-backdrop-close"), (!alert).then_some("true"));
+        assert!(!markup.contains("spoofed"), "{kind}: {markup}");
+    }
+    let header = json!({"ID": "spoofed", "data-testid": "header"});
+    let markup = env.render_str(
+        r#"<x-basecoat::dialog id="header-test" title="Title" :header-attrs="header" />"#,
+        ValueMap::from([("header".into(), Value::Json(&header))]),
+    )?;
+    contains(
+        &markup,
+        &[r#"<header data-testid="header"><h2 id="header-test-title">"#],
+    );
+    assert!(!markup.contains("spoofed"));
     Ok(())
 }

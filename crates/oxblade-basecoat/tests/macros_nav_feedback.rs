@@ -1,5 +1,8 @@
 //! Navigation and feedback markup, composition, and structured input safety.
 
+#[path = "support/html.rs"]
+mod html;
+
 use oxblade::{
     engine::Environment,
     error::{Error, ErrorKind, Result},
@@ -239,7 +242,7 @@ fn escapes_data_and_never_targets_missing_tab_panels_or_runs_toast_handlers() ->
     contains(
         &html,
         &[
-            r#"aria-controls="safe-panel-1" aria-selected="true" tabindex="-1" aria-disabled="true""#,
+            r#"aria-controls="safe-panel-1" aria-selected="false" tabindex="-1" aria-disabled="true""#,
             "&lt;b&gt;With panel&lt;/b&gt;",
             "&lt;i&gt;Panel&lt;/i&gt;",
             "&lt;p&gt;Text&lt;/p&gt;",
@@ -425,5 +428,98 @@ fn plain_text_mode_escapes_rich_slots_and_data_attrs_merge_with_template_attrs()
             "&lt;button&gt;Act&lt;/button&gt;",
         ],
     );
+    Ok(())
+}
+
+#[test]
+fn data_tabs_select_an_enabled_tab_and_show_only_its_panel() -> Result<()> {
+    let env = blade()?;
+    let tabs = json!([
+        {"tab":"One","panel":"First","tab_attrs":{"DiSaBlEd":"disabled"}},
+        {"tab":"Two","panel":"Second","tab_attrs":{"dIsAbLeD":false,"Aria-Controls":null,"ARIA-SELECTED":false,"TABINDEX":null},
+            "panel_attrs":{"Hidden":true,"ARIA-LABELLEDBY":null}},
+        {"tab":"Three","panel":"Third","tab_attrs":{"disabled":null},
+            "panel_attrs":{"Hidden":null}},
+        {"tab":"Four","panel":"Fourth","tab_attrs":{"Aria-Disabled":"true"}},
+    ]);
+    let disabled = json!([
+        {"tab":"One","panel":"First","tab_attrs":{"Disabled":true}},
+        {"tab":"Two","panel":"Second","tab_attrs":{"Aria-Disabled":true}},
+    ]);
+    let empty = json!([]);
+    for (tabs, requested, expected) in [
+        (&tabs, None, Some(2)),
+        (&tabs, Some(0), Some(2)),
+        (&tabs, Some(99), Some(2)),
+        (&tabs, Some(4), Some(2)),
+        (&tabs, Some(3), Some(3)),
+        (&disabled, Some(1), None),
+        (&empty, Some(1), None),
+    ] {
+        let markup = env.render_str(
+            r#"<x-basecoat::tabs id="picker" :tabsets="tabs" :default-tab-index="requested" />"#,
+            ValueMap::from([
+                ("tabs".into(), Value::Json(tabs)),
+                ("requested".into(), requested.map_or(Value::Null, Value::Int)),
+            ]),
+        )?;
+        let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+        let buttons = root.elements().filter(|el| el.attr("role") == Some("tab"));
+        let panels = root.elements().filter(|el| el.attr("role") == Some("tabpanel"));
+        let count = tabs.as_array().map_or(0, Vec::len);
+        assert_eq!(
+            root.elements()
+                .filter(|el| el.attr("role") == Some("tab"))
+                .count(),
+            count,
+            "{markup}"
+        );
+        assert_eq!(
+            root.elements()
+                .filter(|el| el.attr("role") == Some("tabpanel"))
+                .count(),
+            count,
+            "{markup}"
+        );
+        for (index, (button, panel)) in buttons.zip(panels).enumerate() {
+            let active = Some(index + 1) == expected;
+            assert_eq!(
+                button.attr("aria-selected"),
+                Some(if active { "true" } else { "false" }),
+                "{markup}"
+            );
+            assert_eq!(
+                button.attr("tabindex"),
+                Some(if active { "0" } else { "-1" }),
+                "{markup}"
+            );
+            assert_eq!(panel.attr("hidden").is_none(), active, "{markup}");
+            assert_eq!(button.attr("aria-controls"), panel.attr("id"));
+            assert_eq!(panel.attr("aria-labelledby"), button.attr("id"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn command_dialog_ignores_mixed_case_and_null_backdrop_overrides() -> Result<()> {
+    let env = blade()?;
+    for (close, override_value) in [(true, Json::Null), (false, json!("true"))] {
+        let attrs =
+            json!({"DATA-BC-BACKDROP-CLOSE":override_value,"OPEN":null,"ID":null,"data-testid":"palette"});
+        let markup = env.render_str(
+            r#"<x-basecoat::command-dialog id="palette" :open="true" :close-on-overlay-click="close" :dialog-attrs="attrs" />"#,
+            ValueMap::from([("attrs".into(), Value::Json(&attrs)), ("close".into(), Value::Bool(close))]),
+        )?;
+        let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+        let dialog = root
+            .elements()
+            .find(|el| el.tag == "dialog")
+            .unwrap_or_else(|| panic!("missing dialog in {markup}"));
+        assert_eq!(dialog.attr("data-bc-backdrop-close"), close.then_some("true"));
+        assert_eq!(dialog.attr("open"), Some("open"));
+        assert_eq!(dialog.attr("id"), Some("palette"));
+        assert_eq!(dialog.attr("data-testid"), Some("palette"));
+    }
     Ok(())
 }

@@ -73,14 +73,8 @@ fn reserved(name: &str, defaults: &Defaults<'_>) -> bool {
 fn check_map(attrs: &Attrs, defaults: &Defaults<'_>) -> Result<()> {
     limit_items(attrs.len())?;
     for (name, value) in attrs {
-        validate_attr_name(name)?;
-        if !is_allowed_secondary_attr(name) {
-            return Err(Error::DisallowedAttribute(name.clone()).into());
-        }
-        if value.is_array() || value.is_object() {
-            return Err(Error::InvalidAttributeValue.into());
-        }
-        if name.eq_ignore_ascii_case("id") {
+        let owned = reserved(name, defaults);
+        if name.eq_ignore_ascii_case("id") && (!owned || !value.is_null()) {
             let id = validate_id(value.as_str().ok_or(Error::InvalidId)?)?;
             if defaults
                 .iter()
@@ -88,6 +82,13 @@ fn check_map(attrs: &Attrs, defaults: &Defaults<'_>) -> Result<()> {
             {
                 return Err(Error::InvalidConfig("an attribute cannot replace a component ID").into());
             }
+        }
+        validate_attr_name(name)?;
+        if !owned && !is_allowed_secondary_attr(name) {
+            return Err(Error::DisallowedAttribute(name.clone()).into());
+        }
+        if value.is_array() || value.is_object() {
+            return Err(Error::InvalidAttributeValue.into());
         }
         if ["href", "src"].iter().any(|key| name.eq_ignore_ascii_case(key)) {
             match value {
@@ -477,29 +478,32 @@ impl Tabs {
         if tabsets.is_empty() {
             write_slot(out, cx, "tablist")?;
         }
-        let selected = self.default_tab_index.unwrap_or(1);
-        for (index, tabset) in tabsets.iter().enumerate() {
-            object(tabset)?;
+        let attrs = tabsets
+            .iter()
+            .map(|tabset| {
+                object(tabset)?;
+                item_attrs(&tabset["tab_attrs"])
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let requested = self.default_tab_index.unwrap_or(1);
+        let selected = attrs
+            .iter()
+            .enumerate()
+            .filter(|(_, attrs)| !attrs.as_ref().is_some_and(tab_disabled))
+            .map(|(index, _)| index + 1)
+            .min_by_key(|&index| (index != requested, index));
+
+        for (index, (tabset, attrs)) in tabsets.iter().zip(&attrs).enumerate() {
             let index = index + 1;
             let tab_id = format!("{id}-tab-{index}");
             let panel_id = format!("{id}-panel-{index}");
             let panel = nonempty(text(&tabset["panel"])?).map(|_| panel_id.as_str());
-            let attrs = item_attrs(&tabset["tab_attrs"])?;
-            let disabled = attrs.as_ref().is_some_and(|attrs| {
-                attrs.iter().any(|(key, value)| {
-                    if key.eq_ignore_ascii_case("disabled") {
-                        !value.is_null() && value.as_bool() != Some(false)
-                    } else {
-                        key.eq_ignore_ascii_case("aria-disabled")
-                            && (value.as_bool() == Some(true) || value.as_str() == Some("true"))
-                    }
-                })
-            });
+            let active = selected == Some(index);
             secondary(
                 out,
                 "button",
                 attrs.as_ref(),
-                &tab_attrs(&tab_id, panel, selected == index, disabled),
+                &tab_attrs(&tab_id, panel, active, active),
             )?;
             out.escaped(text(&tabset["tab"])?.unwrap_or_default())?;
             close(out, "button")?;
@@ -517,7 +521,7 @@ impl Tabs {
                     &panel_attrs(
                         &format!("{id}-panel-{index}"),
                         &format!("{id}-tab-{index}"),
-                        selected != index,
+                        selected != Some(index),
                     ),
                 )?;
                 out.escaped(panel)?;
@@ -531,11 +535,22 @@ impl Tabs {
     }
 }
 
+fn tab_disabled(attrs: &Attrs) -> bool {
+    attrs.iter().any(|(key, value)| {
+        if key.eq_ignore_ascii_case("disabled") {
+            !value.is_null() && value.as_bool() != Some(false)
+        } else {
+            key.eq_ignore_ascii_case("aria-disabled")
+                && (value.as_bool() == Some(true) || value.as_str() == Some("true"))
+        }
+    })
+}
+
 fn tab_attrs<'a>(
     id: &'a str,
     controls: Option<&'a str>,
     selected: bool,
-    disabled: bool,
+    focusable: bool,
 ) -> [(&'static str, AttrDefault<'a>); 6] {
     [
         ("type", Text("button")),
@@ -543,7 +558,7 @@ fn tab_attrs<'a>(
         ("id", Text(id)),
         ("aria-controls", controls.into()),
         ("aria-selected", Bool(selected)),
-        ("tabindex", Text(if selected && !disabled { "0" } else { "-1" })),
+        ("tabindex", Text(if focusable { "0" } else { "-1" })),
     ]
 }
 
@@ -572,7 +587,7 @@ impl Tab {
     fn render(&self, cx: &ComponentContext<'_, '_>, out: &mut Output) -> Result<()> {
         let id = validate_id(&self.id)?;
         let controls = self.controls.as_deref().map(validate_id).transpose()?;
-        let mut defaults = tab_attrs(id, controls, self.selected, self.disabled).to_vec();
+        let mut defaults = tab_attrs(id, controls, self.selected, self.selected && !self.disabled).to_vec();
         defaults.push(("disabled", Bool(self.disabled)));
         root(out, cx, "button", &Attrs::new(), &defaults)?;
         write_slot(out, cx, "slot")?;

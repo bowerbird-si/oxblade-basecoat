@@ -43,6 +43,27 @@ impl Element {
     }
 }
 
+// Some suites share the parser without running the label audit.
+#[allow(dead_code)]
+pub fn assert_label_targets(root: &Element, context: &str) {
+    for label in root.elements().filter(|el| el.tag == "label") {
+        let Some(id) = label.attr("for") else { continue };
+        let target = root.elements().find(|el| el.attr("id") == Some(id));
+        let target = target.unwrap_or_else(|| panic!("{context}: label for={id:?} has no target"));
+        let labelable = match target.tag.as_str() {
+            "button" | "meter" | "output" | "progress" | "select" | "textarea" => true,
+            "input" => !target
+                .attr("type")
+                .is_some_and(|ty| ty.eq_ignore_ascii_case("hidden")),
+            _ => false,
+        };
+        assert!(
+            labelable,
+            "{context}: label for={id:?} targets a non-labelable element {target:?}"
+        );
+    }
+}
+
 enum Token {
     Text(String),
     Open(Element, bool),

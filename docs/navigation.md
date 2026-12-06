@@ -75,4 +75,4 @@ Matches Basecoat's `command` and `command_dialog` macros (`command.min.js`). Bot
 - Props: `id` *(required)*, `items` (`group`, `separator`, `item` with optional `keywords`, `disabled`, `attrs`), `placeholder` (default `"Type a command or search..."`), `empty_text` (default `"No results found."`), `main_attrs` / `dialog_attrs`, `input_attrs`, `menu_attrs`.
 - `<x-basecoat::command-dialog>` adds `open: bool` and `close_on_overlay_click: Option<bool>` (default `true`, emitting CSP-safe `data-bc-backdrop-close="true"` with no inline `onclick`).
 
-See [Recipe 3 in the Cookbook](cookbook.md#command-palette-with-shortcuts-and-toast-feedback) for a complete `Cmd+K` setup.
+See [Recipe 3 in the Cookbook](cookbook.md#command-palette-with-shortcuts-and-toast-feedback) for a button-triggered command dialog with a keyboard shortcut listener and toast feedback.

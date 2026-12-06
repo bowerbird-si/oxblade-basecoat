@@ -122,6 +122,10 @@ fn assert_safe_attr_name(name: &str, secondary: bool, seen: &mut HashSet<String>
             "secondary attribute map emitted dangerous attribute {name:?} in {context:?}"
         );
         assert!(
+            !lower.starts_with("data-hx-") && !lower.starts_with("data-bc-"),
+            "secondary attribute map emitted a behavior hook {name:?} in {context:?}"
+        );
+        assert!(
             is_allowed_secondary_attr(name),
             "secondary attribute map emitted non-allowlisted attribute {name:?} in {context:?}"
         );

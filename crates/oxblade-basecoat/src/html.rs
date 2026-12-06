@@ -107,6 +107,9 @@ fn invalid_ascii(byte: u8) -> bool {
 
 /// Check the case-insensitive allowlist for a data-driven attribute map.
 ///
+/// Plain `data-*` attributes are allowed, but HTMX directives and Basecoat companion hooks
+/// (`data-hx-*` and `data-bc-*`) must come from trusted templates or component code.
+///
 /// ```
 /// use oxblade_basecoat::html::is_allowed_secondary_attr;
 /// assert!(is_allowed_secondary_attr("aria-label"));
@@ -117,6 +120,9 @@ pub fn is_allowed_secondary_attr(name: &str) -> bool {
         return false;
     }
     let name = name.to_ascii_lowercase();
+    if name.starts_with("data-hx-") || name.starts_with("data-bc-") {
+        return false;
+    }
     name.starts_with("data-")
         || name.starts_with("aria-")
         || matches!(
@@ -233,12 +239,28 @@ pub fn render_secondary_attrs(
     map: &IndexMap<String, Value>,
     defaults: &[(&str, AttrDefault<'_>)],
 ) -> Result<String> {
-    if map.len() > MAX_ITEMS {
+    render_data_attrs(map, defaults, false)
+}
+
+// Component-owned defaults can contain behavior hooks, but the supplied map cannot.
+pub(crate) fn render_component_attrs(
+    map: &IndexMap<String, Value>,
+    defaults: &[(&str, AttrDefault<'_>)],
+) -> Result<String> {
+    render_data_attrs(map, defaults, true)
+}
+
+fn render_data_attrs(
+    map: &IndexMap<String, Value>,
+    defaults: &[(&str, AttrDefault<'_>)],
+    trusted_defaults: bool,
+) -> Result<String> {
+    if map.len() > MAX_ITEMS || defaults.len() > MAX_ITEMS {
         return Err(Error::LimitExceeded("too many secondary attributes").into());
     }
     let mut attrs = IndexMap::new();
     for (name, value) in map {
-        check_name(name, true)?;
+        check_secondary_name(name)?;
         let value = match value {
             Value::Null => AttributeValue::Null,
             Value::Bool(value) => AttributeValue::Bool(*value),
@@ -248,12 +270,17 @@ pub fn render_secondary_attrs(
         };
         attrs.insert(name.clone(), value);
     }
+    if !trusted_defaults {
+        for (name, _) in defaults {
+            check_secondary_name(name)?;
+        }
+    }
     merge(&AttributeBag::new(attrs), defaults, true)
 }
 
-fn check_name(name: &str, secondary: bool) -> Result<()> {
+fn check_secondary_name(name: &str) -> Result<()> {
     validate_attr_name(name)?;
-    if secondary && !is_allowed_secondary_attr(name) {
+    if !is_allowed_secondary_attr(name) {
         return Err(Error::DisallowedAttribute(name.into()).into());
     }
     Ok(())
@@ -265,7 +292,7 @@ fn merge(bag: &AttributeBag, defaults: &[(&str, AttrDefault<'_>)], secondary: bo
     }
     let mut spellings = IndexMap::new();
     let mut key_for = |name: &str| -> Result<String> {
-        check_name(name, secondary)?;
+        validate_attr_name(name)?;
         let mut key = name.to_ascii_lowercase();
         // AttributeBag renumbers integer keys. Shield them so valid HTML names survive the merge.
         if key.parse::<i64>().is_ok() {
