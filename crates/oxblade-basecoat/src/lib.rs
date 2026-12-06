@@ -22,3 +22,73 @@ mod tests {
         assert_eq!(super::version(), env!("CARGO_PKG_VERSION"));
     }
 }
+
+mod components;
+mod error;
+pub mod html;
+pub mod icons;
+mod options;
+
+use oxblade::{
+    engine::EnvironmentBuilder, error::Result, loader::Loader, render::components::ComponentRegistration,
+};
+
+pub use error::Error;
+pub use options::Options;
+
+/// Return the finite set of canonical Basecoat registrations linked by this crate.
+///
+/// ```
+/// assert!(oxblade_basecoat::components().iter().any(|c| c.name == "basecoat::button"));
+/// ```
+pub fn components() -> Vec<ComponentRegistration> {
+    components::registrations()
+}
+
+/// Register canonical Basecoat tags and their short `bc` aliases.
+///
+/// ```
+/// use oxblade::{engine::Environment, loader::MemoryLoader};
+/// let builder = Environment::builder(MemoryLoader::new());
+/// assert!(oxblade_basecoat::register(builder).is_ok());
+/// ```
+pub fn register<L: Loader>(builder: EnvironmentBuilder<L>) -> Result<EnvironmentBuilder<L>> {
+    register_with(builder, &Options::default())
+}
+
+/// Register canonical Basecoat tags and exact aliases configured by `options`.
+///
+/// Returns an error if bare tags are requested without short aliases, or if oxblade
+/// rejects the tag namespace.
+///
+/// ```
+/// use oxblade::{engine::Environment, loader::MemoryLoader};
+/// use oxblade_basecoat::{Options, register_with};
+/// let builder = Environment::builder(MemoryLoader::new());
+/// assert!(register_with(builder, &Options::new().tag_namespace(Some("bc"))).is_ok());
+/// ```
+pub fn register_with<L: Loader>(
+    mut builder: EnvironmentBuilder<L>,
+    options: &Options,
+) -> Result<EnvironmentBuilder<L>> {
+    if let Some(namespace) = &options.tag_namespace {
+        let prefix = options.prefix.as_deref().ok_or(Error::InvalidConfig(
+            "a Basecoat tag namespace requires a short alias prefix",
+        ))?;
+        builder = builder.tag_namespace(namespace, prefix)?;
+    }
+    let registrations = components();
+    builder = builder.components(registrations.iter().copied());
+    for component in registrations {
+        let Some(short) = component.name.strip_prefix("basecoat::") else {
+            return Err(Error::InvalidConfig("expected a canonical Basecoat component name").into());
+        };
+        if options.namespace != "basecoat" {
+            builder = builder.alias_component(component.name, format!("{}::{short}", options.namespace));
+        }
+        if let Some(prefix) = &options.prefix {
+            builder = builder.alias_component(component.name, format!("{prefix}-{short}"));
+        }
+    }
+    Ok(builder)
+}

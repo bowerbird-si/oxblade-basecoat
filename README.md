@@ -39,7 +39,7 @@ See the [guide](docs/index.md).
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests (counted by `kit readme`)
+30 tests (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
