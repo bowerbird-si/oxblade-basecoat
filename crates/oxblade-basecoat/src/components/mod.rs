@@ -3,6 +3,8 @@ mod data;
 mod feedback;
 mod forms;
 mod layout;
+mod macros_forms_overlays;
+mod macros_nav_feedback;
 mod navigation;
 mod overlays;
 
@@ -23,6 +25,8 @@ pub(super) fn registrations() -> Vec<ComponentRegistration> {
         feedback::REGISTRATIONS,
         forms::REGISTRATIONS,
         layout::REGISTRATIONS,
+        macros_forms_overlays::REGISTRATIONS,
+        macros_nav_feedback::REGISTRATIONS,
         navigation::REGISTRATIONS,
         overlays::REGISTRATIONS,
         data::REGISTRATIONS,
