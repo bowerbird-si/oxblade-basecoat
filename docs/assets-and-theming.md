@@ -1,0 +1,71 @@
+# Assets and theming
+
+Serve pinned Basecoat v1.3.0 CSS and JavaScript through Laravel for Rust, publish static assets for a CDN, integrate directly with Tailwind CSS v4, or enable dark mode and RTL layouts.
+
+## Pinned assets through Laravel for Rust
+
+`BasecoatServiceProvider` embeds 22 pinned assets from Basecoat v1.3.0 (plus `oxblade-basecoat.min.js`) and mounts them at `/vendor/basecoat/...`.
+
+Place `@basecoatStyles` in `<head>` and `@basecoatScripts` before `</body>`, or use the component tags when passing options:
+
+```blade
+<head>
+    @basecoatThemeScript
+    <x-basecoat::styles :typeset="true" />
+</head>
+<body>
+    @yield('content')
+    <x-basecoat::scripts />
+</body>
+```
+
+- **Subresource Integrity (SRI):** enabled by default (`integrity="sha384-..."`). In Laravel, hashes are computed against published overrides under `public/vendor/basecoat/` when present, falling back to the embedded bytes.
+- **CSP nonces:** when `laravel::view::csp_nonce()` is set for the request, `<x-basecoat::styles />`, `<x-basecoat::scripts />`, `<x-basecoat::theme-script />`, and their directive counterparts automatically include `nonce="..."`.
+- **Selective JavaScript modules:** pass `:modules="['select', 'tabs']"` to `<x-basecoat::scripts />` to load only `basecoat.min.js`, those component controllers, and `oxblade-basecoat.min.js`. Pass `:chart="true"` to add `chart.min.js` when rendering `<x-basecoat::chart>` with Chart.js.
+
+## Publishing static assets
+
+Copy all pinned CSS and JS files into your public folder so a reverse proxy or CDN can serve them directly:
+
+```shellscript
+cargo run -- basecoat:publish
+cargo run -- basecoat:publish --path public/assets/basecoat --force
+```
+
+Or call `oxblade_basecoat::assets::publish(Path::new("public/vendor/basecoat"), false)` from Rust. Existing files are skipped unless `force` is `true`, and paths containing `..` or null bytes are rejected.
+
+## Using Basecoat directly with Tailwind CSS v4
+
+If your application already compiles Tailwind CSS v4, you do not need `basecoat.cdn.min.css`.
+
+### Option A: npm (`basecoat-css@1.3.0`)
+
+Install `basecoat-css` pinned to `1.3.0` and import it after Tailwind in your main stylesheet:
+
+```css
+@import "tailwindcss";
+@import "basecoat-css";
+```
+
+To pick one of Basecoat v1.3.0's style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`), import that style instead:
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/nova.css";
+```
+
+### Option B: Standalone Tailwind CLI (no npm)
+
+Run `basecoat:publish` and import the published single-file source `css/basecoat.bundle.css` after `@import "tailwindcss";` in your input CSS. Then omit `@basecoatStyles` and keep `@basecoatScripts` so Basecoat's interactive controllers and `oxblade-basecoat.min.js` stay wired.
+
+## Dark mode
+
+Basecoat toggles dark mode with the `dark` class on `<html>` and stores the user's choice in `localStorage` under the key `themeMode` (`"dark"` or `"light"`). Basecoat's runtime exposes `window.basecoat.theme.get()`, `.set(mode)`, and `.toggle()`, and dispatches `basecoat:themechange`.
+
+- Add `<x-basecoat::theme-script />` (or `@basecoatThemeScript`) inside `<head>` to apply `html.dark` before first paint without flashing light mode.
+- Add `<x-basecoat::theme-switcher />` in your header bar to let users toggle themes without inline `onclick` handlers.
+- If your application already sets `class="dark"` on `<html>` on the server (for example from a session or cookie), simply omit `<x-basecoat::theme-script />` so your server-rendered theme stays in charge.
+
+## Right-to-left (RTL) layouts
+
+Basecoat CSS uses logical properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `inline-start`, `inline-end`). Set `dir="rtl"` on `<html>` for full RTL pages, or wrap localized regions with `<x-basecoat::direction dir="rtl" lang="ar">`.
