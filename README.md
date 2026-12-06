@@ -1,19 +1,17 @@
 # oxblade-basecoat
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-basecoat/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-basecoat/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-basecoat/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-basecoat/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-basecoat?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-basecoat) [![docs.rs](https://img.shields.io/docsrs/oxblade-basecoat?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-basecoat) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Blade components and pinned assets for [Basecoat UI](https://github.com/hunvreus/basecoat) v1.3.0 on [oxblade](https://oss.bowerbird.si/oxblade/) and Laravel for Rust. Basecoat brings shadcn/ui styling and semantics to plain HTML, Tailwind CSS, and small vanilla JavaScript controllers without React.
-
-**Status:** in development, not released yet.
 
 ## Quick start
 
 ```toml
 [dependencies]
 oxblade = "0.3"
-oxblade-basecoat = { git = "https://github.com/bowerbird-si/oxblade-basecoat" }
+oxblade-basecoat = "0.1"
 ```
 
 ```rust

@@ -15,7 +15,7 @@ Add `oxblade` and `oxblade-basecoat` to `Cargo.toml`:
 ```toml
 [dependencies]
 oxblade = "0.3"
-oxblade-basecoat = { git = "https://github.com/bowerbird-si/oxblade-basecoat" }
+oxblade-basecoat = "0.1"
 ```
 
 If you use standalone `oxblade` without Laravel for Rust, turn off default features:
@@ -23,7 +23,7 @@ If you use standalone `oxblade` without Laravel for Rust, turn off default featu
 ```toml
 [dependencies]
 oxblade = "0.3"
-oxblade-basecoat = { git = "https://github.com/bowerbird-si/oxblade-basecoat", default-features = false }
+oxblade-basecoat = { version = "0.1", default-features = false }
 ```
 
 ## Minimal standalone example

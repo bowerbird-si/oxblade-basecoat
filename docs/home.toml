@@ -1,6 +1,6 @@
 tagline = "Blade components and pinned assets for Basecoat UI v1.3.0 on oxblade and Laravel for Rust."
 lead = "Use Basecoat's plain-HTML, Tailwind CSS, and vanilla JavaScript components from standalone oxblade or Laravel for Rust. Every component merges Blade attributes, escapes untrusted data by default, and emits no inline script handlers so strict script-src CSP works out of the box."
-install = "cargo add --git https://github.com/bowerbird-si/oxblade-basecoat oxblade-basecoat"
+install = "cargo add oxblade-basecoat"
 
 [[feature]]
 title = "Full Basecoat v1.3.0 set"
