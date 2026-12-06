@@ -536,14 +536,16 @@ impl Tabs {
 }
 
 fn tab_disabled(attrs: &Attrs) -> bool {
-    attrs.iter().any(|(key, value)| {
+    let mut disabled = false;
+    let mut aria_disabled = false;
+    for (key, value) in attrs {
         if key.eq_ignore_ascii_case("disabled") {
-            !value.is_null() && value.as_bool() != Some(false)
-        } else {
-            key.eq_ignore_ascii_case("aria-disabled")
-                && (value.as_bool() == Some(true) || value.as_str() == Some("true"))
+            disabled = !value.is_null() && value.as_bool() != Some(false);
+        } else if key.eq_ignore_ascii_case("aria-disabled") {
+            aria_disabled = value.as_bool() == Some(true) || value.as_str() == Some("true");
         }
-    })
+    }
+    disabled || aria_disabled
 }
 
 fn tab_attrs<'a>(

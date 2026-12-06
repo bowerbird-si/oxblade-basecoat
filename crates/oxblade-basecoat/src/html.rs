@@ -107,20 +107,26 @@ fn invalid_ascii(byte: u8) -> bool {
 
 /// Check the case-insensitive allowlist for a data-driven attribute map.
 ///
-/// Plain `data-*` attributes are allowed, but HTMX directives and Basecoat companion hooks
-/// (`data-hx-*` and `data-bc-*`) must come from trusted templates or component code.
+/// Plain `data-*` attributes are allowed, but HTMX directives (`data-hx-*`), Basecoat companion
+/// hooks (`data-bc-*`), and Basecoat runtime initialization markers (`data-basecoat-component`,
+/// `data-*-initialized`) must come from trusted templates or component code.
 ///
 /// ```
 /// use oxblade_basecoat::html::is_allowed_secondary_attr;
 /// assert!(is_allowed_secondary_attr("aria-label"));
 /// assert!(!is_allowed_secondary_attr("OnClick"));
+/// assert!(!is_allowed_secondary_attr("data-tabs-initialized"));
 /// ```
 pub fn is_allowed_secondary_attr(name: &str) -> bool {
     if validate_attr_name(name).is_err() {
         return false;
     }
     let name = name.to_ascii_lowercase();
-    if name.starts_with("data-hx-") || name.starts_with("data-bc-") {
+    if name.starts_with("data-hx-")
+        || name.starts_with("data-bc-")
+        || name == "data-basecoat-component"
+        || (name.starts_with("data-") && name.ends_with("-initialized"))
+    {
         return false;
     }
     name.starts_with("data-")

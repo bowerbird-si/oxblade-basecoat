@@ -78,7 +78,7 @@ Disable default features (`default-features = false`) to use `oxblade-basecoat` 
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-76 tests · 2 fuzz targets (counted by `kit readme`)
+78 tests · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

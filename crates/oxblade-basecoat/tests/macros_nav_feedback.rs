@@ -523,3 +523,55 @@ fn command_dialog_ignores_mixed_case_and_null_backdrop_overrides() -> Result<()>
     }
     Ok(())
 }
+
+#[test]
+fn tabs_resolve_duplicate_case_disabled_keys_and_reject_init_markers() -> Result<()> {
+    let env = blade()?;
+    let tabsets = json!([
+        {
+            "tab": "Enabled After Case Override",
+            "panel": "Visible body",
+            "tab_attrs": { "DISABLED": true, "disabled": false }
+        },
+        {
+            "tab": "Disabled After Case Override",
+            "panel": "Hidden body",
+            "tab_attrs": { "disabled": false, "DISABLED": true }
+        }
+    ]);
+    let markup = env.render_str(
+        r#"<x-basecoat::tabs id="case-tabs" :tabsets="tabsets" :default-tab-index="1" />"#,
+        ValueMap::from([("tabsets".into(), Value::Json(&tabsets))]),
+    )?;
+    let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+    let first_tab = root
+        .elements()
+        .find(|el| el.attr("id") == Some("case-tabs-tab-1"))
+        .unwrap_or_else(|| panic!("missing first tab"));
+    let first_panel = root
+        .elements()
+        .find(|el| el.attr("id") == Some("case-tabs-panel-1"))
+        .unwrap_or_else(|| panic!("missing first panel"));
+    assert_eq!(first_tab.attr("aria-selected"), Some("true"));
+    assert_eq!(first_tab.attr("tabindex"), Some("0"));
+    assert_eq!(first_tab.attr("disabled"), None);
+    assert_eq!(first_panel.attr("hidden"), None);
+
+    let second_tab = root
+        .elements()
+        .find(|el| el.attr("id") == Some("case-tabs-tab-2"))
+        .unwrap_or_else(|| panic!("missing second tab"));
+    assert_eq!(second_tab.attr("aria-selected"), Some("false"));
+    assert_eq!(second_tab.attr("tabindex"), Some("-1"));
+    assert!(second_tab.attr("disabled").is_some());
+
+    let bad = json!({ "data-tabs-initialized": "true" });
+    let err = env
+        .render_str(
+            r#"<x-basecoat::tabs id="bad-tabs" :main-attrs="bad" />"#,
+            ValueMap::from([("bad".into(), Value::Json(&bad))]),
+        )
+        .err();
+    assert!(matches!(err, Some(e) if e.kind == ErrorKind::Render));
+    Ok(())
+}

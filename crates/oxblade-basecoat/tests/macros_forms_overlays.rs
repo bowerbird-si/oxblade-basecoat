@@ -528,3 +528,53 @@ fn dialog_maps_cannot_replace_open_state_relationships_or_companion_hooks() -> R
     assert!(!markup.contains("spoofed"));
     Ok(())
 }
+
+#[test]
+fn select_and_combobox_protect_format_close_type_and_init_markers() -> Result<()> {
+    let env = blade()?;
+    let main_attrs = json!({
+        "DATA-FORMAT": "object",
+        "Data-Close-On-Select": "true",
+        "data-testid": "picker-root"
+    });
+    let markup = env.render_str(
+        r#"<x-basecoat::select id="stage" name="stage" :main-attrs="main" />"#,
+        ValueMap::from([("main".into(), Value::Json(&main_attrs))]),
+    )?;
+    let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+    let div = root
+        .elements()
+        .find(|el| el.attr("id") == Some("stage"))
+        .unwrap_or_else(|| panic!("missing select root"));
+    assert_eq!(div.attr("data-format"), None);
+    assert_eq!(div.attr("data-close-on-select"), None);
+    assert_eq!(div.attr("data-testid"), Some("picker-root"));
+
+    let input_attrs = json!({"TYPE": "hidden", "placeholder": "Ignored"});
+    let markup = env.render_str(
+        r#"<x-basecoat::combobox id="combo" name="combo" :input-attrs="input" />"#,
+        ValueMap::from([("input".into(), Value::Json(&input_attrs))]),
+    )?;
+    let root = html::parse(&markup).unwrap_or_else(|error| panic!("{error}"));
+    let input = root
+        .elements()
+        .find(|el| el.attr("role") == Some("combobox"))
+        .unwrap_or_else(|| panic!("missing combobox input"));
+    assert_eq!(input.attr("type"), Some("text"));
+
+    for bad_key in [
+        "data-select-initialized",
+        "DATA-COMBOBOX-INITIALIZED",
+        "data-basecoat-component",
+    ] {
+        let bad = json!({ bad_key: "true" });
+        let err = env
+            .render_str(
+                r#"<x-basecoat::select id="bad-init" :main-attrs="bad" />"#,
+                ValueMap::from([("bad".into(), Value::Json(&bad))]),
+            )
+            .err();
+        assert!(matches!(err, Some(e) if e.kind == ErrorKind::Render), "{bad_key}");
+    }
+    Ok(())
+}

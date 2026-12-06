@@ -525,7 +525,7 @@ impl Select {
             cx,
             "div",
             &self.main_attrs,
-            &["id"],
+            &["id", "data-format", "data-close-on-select"],
             &[
                 ("id", Text(id)),
                 ("class", Text("select")),
@@ -744,7 +744,13 @@ impl Combobox {
             out,
             "input",
             &attrs,
-            &["role", "aria-autocomplete", "aria-expanded", "aria-controls"],
+            &[
+                "type",
+                "role",
+                "aria-autocomplete",
+                "aria-expanded",
+                "aria-controls",
+            ],
             &[
                 ("type", Text("text")),
                 ("role", Text("combobox")),
