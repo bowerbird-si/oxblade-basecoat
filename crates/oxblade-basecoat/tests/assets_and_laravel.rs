@@ -49,7 +49,7 @@ fn pinned_upstream_assets_match_the_spec() {
 fn both_companion_assets_guard_show_modal_for_already_open_dialogs() {
     for (path, guarded_call) in [
         ("js/oxblade-basecoat.js", "!dialog.open) dialog.showModal()"),
-        (COMPANION, "!t.open&&t.showModal()"),
+        (COMPANION, "!R.open)R.showModal()"),
     ] {
         let source = std::str::from_utf8(assets::get(path).unwrap().bytes).unwrap();
         assert!(source.contains(guarded_call), "{path}: missing open-state guard");

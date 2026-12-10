@@ -7,25 +7,83 @@
     command: ['header input', '[role="menu"]'],
     'dropdown-menu': [':scope > button', ':scope > [data-popover]', ':scope > [data-popover] [role="menu"]'],
   };
-  const tracked = ['command', 'dropdown-menu', 'tabs', 'sidebar', 'drawer', 'toaster', 'toast'];
-  const markers = tracked.map((name) => `data-${name}-initialized`);
+  const allComponents = [
+    'accordion', 'carousel', 'chart', 'code-block', 'combobox', 'command', 'drawer',
+    'dropdown-menu', 'input-otp', 'popover', 'range', 'select', 'sidebar', 'tabs',
+    'toast', 'toaster',
+  ];
+  const markers = allComponents.map((name) => `data-${name}-initialized`);
+  const staleSelector = `[${componentMarker}],${markers.map((marker) => `[${marker}]`).join(',')}`;
   const mounted = new WeakMap();
+  const pending = new WeakMap();
   const bindings = (node, name) => (bindingSelectors[name] || []).map((selector) => node.querySelector(selector));
 
-  // Basecoat emits this before it writes data-basecoat-component. Keep the actual
-  // listener targets so a morph replacing one can tear down the old binding.
+  const inferName = (node) => {
+    const explicit = node.dataset?.basecoatComponent;
+    if (explicit) return explicit;
+    const known = allComponents.find((name, i) => node.hasAttribute(markers[i]));
+    if (known) return known;
+    for (const attr of node.attributes || []) {
+      if (attr.name.startsWith('data-') && attr.name.endsWith('-initialized')) {
+        return attr.name.slice(5, -12);
+      }
+    }
+    return null;
+  };
+
+  const track = (node, name) => {
+    if (!name) return;
+    pending.delete(node);
+    mounted.set(node, { name, nodes: bindings(node, name) });
+  };
+
+  // Basecoat emits this before it writes data-basecoat-component. Track every
+  // initialized controller so morphs never drop teardown markers or bindings.
   document.addEventListener('basecoat:initialized', (event) => {
     const node = event.target;
-    const name = tracked.find((name, i) => node.hasAttribute(markers[i]));
-    if (name) mounted.set(node, { name, nodes: bindings(node, name) });
+    if (!(node instanceof Element)) return;
+    track(node, inferName(node));
   }, true);
 
   const destroy = (node, name) => {
-    node._destroy?.();
+    const resolved = name || mounted.get(node)?.name || inferName(node);
+    if (typeof node._destroy === 'function') node._destroy();
     delete node._destroy;
     mounted.delete(node);
-    node.removeAttribute(`data-${name}-initialized`);
+    if (resolved) node.removeAttribute(`data-${resolved}-initialized`);
     node.removeAttribute(componentMarker);
+  };
+
+  const stripStaleMarkers = (root) => {
+    if (!(root instanceof Element)) return false;
+    let stripped = false;
+    const candidates = root.matches(staleSelector)
+      ? [root, ...root.querySelectorAll(staleSelector)]
+      : [...root.querySelectorAll(staleSelector)];
+    for (const node of candidates) {
+      if (typeof node._destroy === 'function') continue;
+      if (node.hasAttribute(componentMarker)) {
+        node.removeAttribute(componentMarker);
+        stripped = true;
+      }
+      for (const attr of [...node.attributes]) {
+        if (attr.name.startsWith('data-') && attr.name.endsWith('-initialized')) {
+          node.removeAttribute(attr.name);
+          stripped = true;
+        }
+      }
+    }
+    return stripped;
+  };
+
+  const teardownDisconnected = (root) => {
+    if (!(root instanceof Element)) return;
+    const nodes = [root, ...root.querySelectorAll('*')];
+    for (const node of nodes.reverse()) {
+      if (!node.isConnected && typeof node._destroy === 'function') {
+        destroy(node, mounted.get(node)?.name || node.dataset.basecoatComponent);
+      }
+    }
   };
 
   function observeMorphs() {
@@ -33,16 +91,24 @@
     if (!basecoat) return;
     let body = document.body;
 
+    stripStaleMarkers(body);
     for (const node of body.querySelectorAll(`[${componentMarker}]`)) {
-      const name = node.dataset.basecoatComponent;
-      if (tracked.includes(name) && !mounted.has(node)) mounted.set(node, { name, nodes: bindings(node, name) });
+      if (typeof node._destroy === 'function' && !mounted.has(node)) {
+        track(node, node.dataset.basecoatComponent);
+      }
     }
 
     new MutationObserver((records) => {
-      // Restore markers before scanning a new body, including for nodes that
-      // were preserved and moved into it by the navigation library.
+      // Track controllers that do not emit basecoat:initialized (e.g. chart, range)
+      // and restore markers stripped by a morph on any live controller.
       for (const { target, attributeName } of records) {
-        if (!target.isConnected || typeof target._destroy !== 'function' ||
+        if (!(target instanceof Element) || !target.isConnected) continue;
+        if (attributeName === componentMarker && typeof target._destroy === 'function' &&
+            target.dataset.basecoatComponent && !mounted.has(target)) {
+          track(target, target.dataset.basecoatComponent);
+          continue;
+        }
+        if (typeof target._destroy !== 'function' ||
             (attributeName !== componentMarker && !markers.includes(attributeName))) continue;
         const state = mounted.get(target);
         if (!state) continue;
@@ -51,42 +117,85 @@
         if (target.dataset.basecoatComponent !== state.name) target.dataset.basecoatComponent = state.name;
       }
 
+      // Ensure removed live controllers always run _destroy even if a morph
+      // stripped data-basecoat-component in the same mutation batch.
+      for (const { removedNodes } of records) {
+        for (const removed of removedNodes) teardownDisconnected(removed);
+      }
+
+      let needsInitAll = false;
       if (body !== document.body && document.body) {
-        // wire:navigate can replace the body itself. The upstream observer is
-        // attached to the old body, so it cannot see this removal or insertion.
+        // wire:navigate can replace document.body itself (including history
+        // restores from cached outerHTML with stale data-*-initialized attrs).
         basecoat.stop();
-        for (const node of [...body.querySelectorAll(`[${componentMarker}]`)].reverse()) {
-          if (!node.isConnected) destroy(node, node.dataset.basecoatComponent);
-        }
+        teardownDisconnected(body);
         body = document.body;
+        stripStaleMarkers(body);
         basecoat.initAll();
         basecoat.start();
+      } else {
+        for (const { addedNodes } of records) {
+          for (const added of addedNodes) {
+            if (added instanceof Element && added.isConnected && stripStaleMarkers(added)) {
+              needsInitAll = true;
+            }
+          }
+        }
       }
 
       const changed = new Set();
-      for (const { target, attributeName } of records) {
-        if (!target.isConnected || attributeName === componentMarker || markers.includes(attributeName)) continue;
+      const rebind = new Set();
+      const checkPending = (start) => {
+        for (let node = start; node instanceof Element && node !== body; node = node.parentElement) {
+          const pendingName = pending.get(node);
+          if (pendingName && bindings(node, pendingName).every(Boolean)) {
+            pending.delete(node);
+            if (typeof node._destroy !== 'function') {
+              node.removeAttribute(componentMarker);
+              node.removeAttribute(`data-${pendingName}-initialized`);
+            }
+            rebind.add(pendingName);
+          }
+        }
+      };
+
+      for (const { target, attributeName, addedNodes } of records) {
+        if (target instanceof Element && target.isConnected) {
+          checkPending(target);
+          for (const added of addedNodes) {
+            if (added instanceof Element && added.isConnected) checkPending(added);
+          }
+        }
+        if (!(target instanceof Element) || !target.isConnected ||
+            attributeName === componentMarker || markers.includes(attributeName)) continue;
         for (let node = target; node && node !== body; node = node.parentElement) {
-          const name = mounted.get(node)?.name;
-          if (!name) continue;
+          const state = mounted.get(node);
+          if (!state) continue;
+          const { name } = state;
           if (attributeName === 'aria-hidden') {
             // The automatic filter writes aria-hidden itself. Only the manual
             // filter reads it as input, without writing it back.
             if (name === 'command' && node.dataset.filter === 'manual' &&
                 target.matches('[role="menuitem"]')) changed.add(node);
-          } else if (node.refresh) {
+          } else if (bindingSelectors[name] || node.refresh) {
             changed.add(node);
           }
         }
       }
 
-      const rebind = new Set();
       for (const node of changed) {
-        const { name, nodes } = mounted.get(node);
-        if (bindings(node, name).some((bound, i) => bound !== nodes[i])) {
+        const state = mounted.get(node);
+        if (!state) continue;
+        const { name, nodes } = state;
+        const nextNodes = bindings(node, name);
+        if (nextNodes.some((bound, i) => bound !== nodes[i])) {
           destroy(node, name);
-          rebind.add(name);
-        } else {
+          if (nextNodes.every(Boolean)) {
+            rebind.add(name);
+          } else {
+            pending.set(node, name);
+          }
+        } else if (node.refresh) {
           if (name === 'command') {
             // A reordered result list can otherwise leave the previous
             // active class on an item at a different index.
@@ -95,7 +204,17 @@
           basecoat.refresh(node);
         }
       }
-      for (const name of rebind) basecoat.init(name);
+
+      if (needsInitAll) {
+        basecoat.initAll();
+      } else {
+        for (const name of rebind) basecoat.init(name);
+      }
+      for (const node of body.querySelectorAll(`[${componentMarker}]`)) {
+        if (typeof node._destroy === 'function' && !mounted.has(node)) {
+          track(node, node.dataset.basecoatComponent);
+        }
+      }
     }).observe(document, {
       subtree: true,
       childList: true,
@@ -109,6 +228,11 @@
     // Also cover a companion loaded dynamically after that scan.
     basecoat.initAll();
     basecoat.start();
+    for (const node of body.querySelectorAll(`[${componentMarker}]`)) {
+      if (typeof node._destroy === 'function' && !mounted.has(node)) {
+        track(node, node.dataset.basecoatComponent);
+      }
+    }
   }
 
   if (document.readyState === 'loading') {
