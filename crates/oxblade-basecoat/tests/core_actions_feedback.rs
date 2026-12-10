@@ -20,8 +20,6 @@ use oxblade_basecoat::{
 };
 use serde_json::json;
 
-// oxblade 0.3.4 generates an unused mutable binding for a prop-free component.
-#[allow(unused_mut)]
 mod app_button {
     use super::*;
 

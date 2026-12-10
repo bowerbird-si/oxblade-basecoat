@@ -69,3 +69,21 @@ Basecoat toggles dark mode with the `dark` class on `<html>` and stores the user
 ## Right-to-left (RTL) layouts
 
 Basecoat CSS uses logical properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `inline-start`, `inline-end`). Set `dir="rtl"` on `<html>` for full RTL pages, or wrap localized regions with `<x-basecoat::direction dir="rtl" lang="ar">`.
+
+## DOM updates and navigation
+
+Use the same Basecoat scripts in your shared layout. The asset helper marks
+external scripts with `data-navigate-once` so Livewire and OxWire do not replay
+unchanged script tags on navigation. On DOM morphs, Basecoat initializes inserted
+component roots. The companion restores runtime markers removed from retained
+roots and refreshes command menus, dropdown menus, and tabs when their contents
+change. If a command input or menu
+or a dropdown trigger, popover, or menu is replaced, the companion rebinds that
+controller to the new elements.
+
+After a body swap such as `wire:navigate`, the companion reconnects Basecoat's
+observer. It does not rewrite `aria-checked` on dropdown items, so a retained
+item keeps its checked state unless the morph supplies a new value. When a
+component root is replaced, the new root starts from its rendered markup.
+If you publish the assets, run `basecoat:publish --force` after upgrading to pick up
+the new companion script.

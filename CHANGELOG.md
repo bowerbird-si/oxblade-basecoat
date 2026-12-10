@@ -6,6 +6,46 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Requires `oxblade` 0.5.1 or later in the 0.5 series and
+  `oxblade-laravel` 0.5.1 or later in the 0.5 series for Laravel integration.
+
+### Added
+
+- The command dialog accepts the boolean `manual-filter` prop. It sets
+  `data-filter="manual"` on the inner command element for server-ranked results.
+  Client substring filtering remains the default.
+
+### Fixed
+
+- Refresh retained command menus, dropdown menus, and tabs after DOM morphs,
+  rebind listeners when command or dropdown controls are replaced, and reconnect
+  Basecoat after body swaps such as `wire:navigate`. External script tags now
+  use `data-navigate-once` to avoid running unchanged assets again.
+
+### Migration from 0.1
+
+Update direct dependencies that use the same Blade environment. For a Laravel
+application that depends on both crates:
+
+Before:
+
+```toml
+oxblade = "0.3"
+oxblade-laravel = "0.3"
+```
+
+After:
+
+```toml
+oxblade = "0.5.1"
+oxblade-laravel = "0.5.1"
+```
+
+If you published the assets into your application, republish the companion
+JavaScript with `basecoat:publish --force`.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

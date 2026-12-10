@@ -338,7 +338,9 @@ fn asset_tag(
             "<link rel=\"stylesheet\" href=\"{url}\"{integrity}{nonce}>"
         ))
     } else {
-        Ok(format!("<script src=\"{url}\" defer{integrity}{nonce}></script>"))
+        Ok(format!(
+            "<script src=\"{url}\" defer data-navigate-once{integrity}{nonce}></script>"
+        ))
     }
 }
 

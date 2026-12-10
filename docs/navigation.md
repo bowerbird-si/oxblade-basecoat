@@ -75,4 +75,17 @@ Matches Basecoat's `command` and `command_dialog` macros (`command.min.js`). Bot
 - Props: `id` *(required)*, `items` (`group`, `separator`, `item` with optional `keywords`, `disabled`, `attrs`), `placeholder` (default `"Type a command or search..."`), `empty_text` (default `"No results found."`), `main_attrs` / `dialog_attrs`, `input_attrs`, `menu_attrs`.
 - `<x-basecoat::command-dialog>` adds `open: bool` and `close_on_overlay_click: Option<bool>` (default `true`, emitting CSP-safe `data-bc-backdrop-close="true"` with no inline `onclick`).
 
+For server-ranked results, pass the boolean `manual-filter` prop on the dialog:
+
+```blade
+<x-basecoat::command-dialog id="palette" manual-filter :items="results" />
+```
+
+This emits `data-filter="manual"` on the inner `.command` div. Basecoat keeps
+the returned order and keyboard navigation without applying its own substring
+filter. The server supplies the results. Basecoat skips entries marked
+`aria-hidden="true"` or disabled when navigating. Omit the prop (or bind it to
+`false`) to keep client filtering. Putting `data-filter` on the outer dialog
+does not change filtering.
+
 See [Recipe 3 in the Cookbook](cookbook.md#command-palette-with-shortcuts-and-toast-feedback) for a button-triggered command dialog with a keyboard shortcut listener and toast feedback.

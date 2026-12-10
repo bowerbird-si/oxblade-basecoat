@@ -63,6 +63,7 @@ Components that link elements via `id`, `aria-controls`, `aria-labelledby`, or `
 4. **Attribute merging:** Component props are consumed by the typed struct constructor. Remaining template attributes (`class`, `style`, `id`, `disabled`, `aria-*`, `data-*`, `v-*`, `::class`, `@click`, `wire:*`, `hx-*`) merge via `oxblade::attributes::AttributeBag`.
 5. **Secondary attribute maps:** Data-driven maps (`:main-attrs`, `:trigger-attrs`, `:popover-attrs`, `:menu-attrs`, `:input-attrs`, `:listbox-attrs`, `:hidden-input-attrs`, `:dialog-attrs`, `:header-attrs`, `:body-attrs`, `:footer-attrs`, `:tablist-attrs`, `:tab-attrs`, `:panel-attrs`, `:sidebar-attrs`, `:nav-attrs`, `:content-attrs`, `:attrs`) accept only allowlisted attribute names (all `on*` handlers, `srcdoc`, and `formaction` are rejected), and URL-bearing attributes (`href`, `src`, `action`) are validated after merging.
 6. **CSP-clean interactivity:** Dialog open/close, dialog backdrop close, and theme toggle emit `data-bc-*` attributes wired by `oxblade-basecoat.min.js` rather than inline `onclick`/`onpointerdown` handlers.
+7. **Server-ranked commands:** The optional boolean `manual-filter` on `command-dialog` sets `data-filter="manual"` on the inner command element. Without it, Basecoat filters commands by substring as usual.
 7. **Bounds:** Recursive item trees enforce `MAX_DEPTH = 16`, `MAX_ITEMS = 2_000`, and bounded output via `oxblade::extend::Output`.
 
 ## Component groups (Basecoat v1.3.0)

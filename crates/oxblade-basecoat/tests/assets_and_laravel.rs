@@ -49,7 +49,7 @@ fn pinned_upstream_assets_match_the_spec() {
 fn both_companion_assets_guard_show_modal_for_already_open_dialogs() {
     for (path, guarded_call) in [
         ("js/oxblade-basecoat.js", "!dialog.open) dialog.showModal()"),
-        (COMPANION, "!r.open&&r.showModal()"),
+        (COMPANION, "!t.open&&t.showModal()"),
     ] {
         let source = std::str::from_utf8(assets::get(path).unwrap().bytes).unwrap();
         assert!(source.contains(guarded_call), "{path}: missing open-state guard");
@@ -84,6 +84,7 @@ fn default_components_and_directives_match() {
             assert_eq!(tag.tag, "script");
             assert_eq!(tag.attr("src"), Some(uri.as_str()));
             assert!(tag.attr("defer").is_some());
+            assert!(tag.attr("data-navigate-once").is_some());
         }
         assert_eq!(tag.attr("integrity"), Some(sri.as_str()));
         assert!(tag.attr("nonce").is_none());
@@ -130,6 +131,7 @@ fn custom_modules_typeset_integrity_and_nonce() {
             assert_eq!(tag.attr("crossorigin"), Some("anonymous"));
         } else {
             assert_eq!(tag.attr("src"), Some(url.as_str()));
+            assert!(tag.attr("data-navigate-once").is_some());
             assert_eq!(tag.attr("nonce"), Some("script"));
             assert!(tag.attr("integrity").is_none());
         }

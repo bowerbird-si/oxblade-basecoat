@@ -130,8 +130,6 @@ impl CardHeader {
     }
 }
 
-// oxblade 0.3.4 generates an unused mutable binding for a prop-free component.
-#[allow(unused_mut)]
 mod card_sections {
     use super::*;
 

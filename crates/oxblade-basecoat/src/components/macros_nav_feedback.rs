@@ -890,6 +890,8 @@ struct CommandDialog {
     open: bool,
     close_on_overlay_click: Option<bool>,
     #[serde(default)]
+    manual_filter: bool,
+    #[serde(default)]
     dialog_attrs: Attrs,
     #[serde(default)]
     input_attrs: Attrs,
@@ -917,7 +919,11 @@ impl CommandDialog {
                 ),
             ],
         )?;
-        out.raw(r#"<div class="command">"#)?;
+        out.raw(if self.manual_filter {
+            r#"<div class="command" data-filter="manual">"#
+        } else {
+            r#"<div class="command">"#
+        })?;
         CommandBody {
             id,
             items: self.items.as_deref(),

@@ -575,3 +575,24 @@ fn tabs_resolve_duplicate_case_disabled_keys_and_reject_init_markers() -> Result
     assert!(matches!(err, Some(e) if e.kind == ErrorKind::Render));
     Ok(())
 }
+
+#[test]
+fn command_dialog_manual_filter_is_opt_in_on_the_inner_command() -> Result<()> {
+    let blade = blade()?;
+    for (prop, expected) in [
+        ("", None),
+        ("manual-filter", Some("manual")),
+        (r#":manual-filter="true""#, Some("manual")),
+        (r#":manual-filter="false""#, None),
+    ] {
+        let template = format!(r#"<x-basecoat::command-dialog id="palette" {prop} :dialog-attrs="attrs" />"#);
+        let attrs = json!({"data-filter": "manual"});
+        let rendered =
+            blade.render_str(&template, ValueMap::from([("attrs".into(), Value::Json(&attrs))]))?;
+        let dom = html::parse(&rendered).unwrap_or_else(|error| panic!("{error}"));
+        let command = dom.elements().find(|node| node.attr("class") == Some("command"));
+        assert!(command.is_some(), "{rendered}");
+        assert_eq!(command.and_then(|node| node.attr("data-filter")), expected);
+    }
+    Ok(())
+}

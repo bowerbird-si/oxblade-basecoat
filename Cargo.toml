@@ -13,8 +13,8 @@ authors = ["Bowerbird SI"]
 
 [workspace.dependencies]
 laravel = { package = "laravel-rust", version = "0.2", default-features = false }
-oxblade = ">=0.3.4, <0.4"
-oxblade-laravel = ">=0.3.4, <0.4"
+oxblade = "0.5.1"
+oxblade-laravel = "0.5.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
