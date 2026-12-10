@@ -6,6 +6,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Changed
 
 - **Breaking:** Requires `oxblade` 0.5.1 or later in the 0.5 series and
@@ -19,10 +21,12 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Fixed
 
-- Refresh retained command menus, dropdown menus, and tabs after DOM morphs,
-  rebind listeners when command or dropdown controls are replaced, and reconnect
-  Basecoat after body swaps such as `wire:navigate`. External script tags now
-  use `data-navigate-once` to avoid running unchanged assets again.
+- Refresh retained command menus, dropdown menus, and tabs after DOM morphs
+  (including `characterData` edits), rebind listeners when command or dropdown
+  controls are replaced across one or multiple updates, preserve teardown
+  markers across all Basecoat controllers without touching foreign elements,
+  clear stale markers on history-cached body swaps (`wire:navigate`), and
+  add `data-navigate-once` to external script tags.
 
 ### Migration from 0.1
 
