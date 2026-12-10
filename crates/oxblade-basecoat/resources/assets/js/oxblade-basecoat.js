@@ -12,6 +12,7 @@
     'dropdown-menu', 'input-otp', 'popover', 'range', 'select', 'sidebar', 'tabs',
     'toast', 'toaster',
   ];
+  const refreshable = new Set(['command', 'dropdown-menu', 'tabs']);
   const markers = allComponents.map((name) => `data-${name}-initialized`);
   const staleSelector = `[${componentMarker}],${markers.map((marker) => `[${marker}]`).join(',')}`;
   const mounted = new WeakMap();
@@ -54,6 +55,9 @@
     node.removeAttribute(componentMarker);
   };
 
+  const isOwnedController = (node) =>
+    typeof node._destroy === 'function' && (mounted.has(node) || Boolean(node.dataset?.basecoatComponent));
+
   const stripStaleMarkers = (root) => {
     if (!(root instanceof Element)) return false;
     let stripped = false;
@@ -61,7 +65,7 @@
       ? [root, ...root.querySelectorAll(staleSelector)]
       : [...root.querySelectorAll(staleSelector)];
     for (const node of candidates) {
-      if (typeof node._destroy === 'function') continue;
+      if (isOwnedController(node)) continue;
       if (node.hasAttribute(componentMarker)) {
         node.removeAttribute(componentMarker);
         stripped = true;
@@ -80,7 +84,7 @@
     if (!(root instanceof Element)) return;
     const nodes = [root, ...root.querySelectorAll('*')];
     for (const node of nodes.reverse()) {
-      if (!node.isConnected && typeof node._destroy === 'function') {
+      if (!node.isConnected && isOwnedController(node)) {
         destroy(node, mounted.get(node)?.name || node.dataset.basecoatComponent);
       }
     }
@@ -160,15 +164,16 @@
       };
 
       for (const { target, attributeName, addedNodes } of records) {
-        if (target instanceof Element && target.isConnected) {
-          checkPending(target);
+        const start = target instanceof Element ? target : target.parentElement;
+        if (start instanceof Element && start.isConnected) {
+          checkPending(start);
           for (const added of addedNodes) {
             if (added instanceof Element && added.isConnected) checkPending(added);
           }
         }
-        if (!(target instanceof Element) || !target.isConnected ||
+        if (!(start instanceof Element) || !start.isConnected ||
             attributeName === componentMarker || markers.includes(attributeName)) continue;
-        for (let node = target; node && node !== body; node = node.parentElement) {
+        for (let node = start; node && node !== body; node = node.parentElement) {
           const state = mounted.get(node);
           if (!state) continue;
           const { name } = state;
@@ -176,8 +181,8 @@
             // The automatic filter writes aria-hidden itself. Only the manual
             // filter reads it as input, without writing it back.
             if (name === 'command' && node.dataset.filter === 'manual' &&
-                target.matches('[role="menuitem"]')) changed.add(node);
-          } else if (bindingSelectors[name] || node.refresh) {
+                start.matches('[role="menuitem"]')) changed.add(node);
+          } else if (bindingSelectors[name] || (refreshable.has(name) && node.refresh)) {
             changed.add(node);
           }
         }
@@ -195,7 +200,7 @@
           } else {
             pending.set(node, name);
           }
-        } else if (node.refresh) {
+        } else if (refreshable.has(name) && node.refresh) {
           if (name === 'command') {
             // A reordered result list can otherwise leave the previous
             // active class on an item at a different index.

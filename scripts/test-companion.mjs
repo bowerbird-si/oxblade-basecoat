@@ -64,6 +64,42 @@ async function smoke() {
   checkbox.click();
   check(checkbox.getAttribute('aria-checked') === 'false', 'checkbox toggled more or less than once');
 
+  // CharacterData edit in place inside an active automatic command filter must refresh visibility.
+  const autoItem = document.querySelector('#automatic [role=menuitem]');
+  check(autoItem.getAttribute('aria-hidden') === 'true', 'automatic item should start hidden for fu');
+  autoItem.firstChild.data = 'future';
+  await settle();
+  check(autoItem.getAttribute('aria-hidden') === 'false', 'characterData update inside command item did not refresh filter');
+
+  // Foreign element with its own _destroy must never be torn down by the companion.
+  const foreign = document.createElement('div');
+  let foreignDestroyed = 0;
+  foreign._destroy = () => { foreignDestroyed++; };
+  document.body.appendChild(foreign);
+  await settle();
+  foreign.remove();
+  await settle();
+  check(foreignDestroyed === 0 && typeof foreign._destroy === 'function', 'companion touched a foreign _destroy method');
+
+  // Inserting a select with data-placeholder must not enter a refresh loop.
+  const placeholderSelect = document.createElement('div');
+  placeholderSelect.className = 'select';
+  placeholderSelect.dataset.placeholder = 'Pick';
+  placeholderSelect.innerHTML = '<button type="button" aria-haspopup="listbox" aria-expanded="false"><span></span></button>' +
+    '<div data-popover aria-hidden="true"><div role="listbox"><div role="option" data-value="a">Alpha</div></div></div>' +
+    '<input type="hidden" value="">';
+  document.body.appendChild(placeholderSelect);
+  await settle();
+  let placeholderRefreshes = 0;
+  const origSelectRefresh = placeholderSelect.refresh.bind(placeholderSelect);
+  placeholderSelect.refresh = () => { placeholderRefreshes++; origSelectRefresh(); };
+  placeholderSelect.querySelector('span').textContent = 'Pick';
+  await settle();
+  await settle();
+  check(placeholderRefreshes === 0, 'placeholder select entered an automatic refresh loop');
+  placeholderSelect.remove();
+  await settle();
+
   const tabs = document.querySelector('.tabs');
   const tablist = tabs.querySelector('[role=tablist]');
   tablist.innerHTML = '<button role="tab" aria-controls="panel">New tab</button>';
