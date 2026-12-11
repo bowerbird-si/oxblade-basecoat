@@ -6,6 +6,34 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Changed
+
+- **Breaking:** Requires `oxblade` 0.6, and with the `laravel` feature, `oxblade-laravel` 0.6 and
+  `laravel-rust` 0.3, replacing 0.5.1 and 0.2.
+
+### Migration from 0.2
+
+Update direct dependencies that use the same Blade environment. For a Laravel application that depends
+on all three crates:
+
+Before:
+
+```toml
+laravel-rust = { version = "0.2", default-features = false }
+oxblade = "0.5.1"
+oxblade-laravel = "0.5.1"
+```
+
+After:
+
+```toml
+laravel-rust = { version = "0.3", default-features = false }
+oxblade = "0.6"
+oxblade-laravel = "0.6"
+```
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed

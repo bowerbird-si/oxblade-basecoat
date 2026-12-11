@@ -392,9 +392,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oxblade"
-version = "0.5.2"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93dc5ae78eed36e95865ebdc09618543f13ea945e50c8a35e6bc0b74385d5b6b"
+checksum = "b4e6c889fc1a3ac8d951526d1f92e39da671694a14e14e37778611651a3ea850"
 dependencies = [
  "blake3",
  "indexmap",
@@ -411,7 +411,7 @@ dependencies = [
 
 [[package]]
 name = "oxblade-basecoat"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64",
  "indexmap",
@@ -435,9 +435,9 @@ dependencies = [
 
 [[package]]
 name = "oxblade-macros"
-version = "0.5.2"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e775bf08358609c2de7f97125ad379c200fd2a51a228456345b634e30f73bf6"
+checksum = "195ed0eed1b476145b80813e428304ec1a1d1012063b9d70a69a831a1e6330a8"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
