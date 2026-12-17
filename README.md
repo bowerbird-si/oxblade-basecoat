@@ -10,8 +10,8 @@ Blade components and pinned assets for [Basecoat UI](https://github.com/hunvreus
 
 ```toml
 [dependencies]
-oxblade = "0.6"
-oxblade-basecoat = "0.3"
+oxblade = "0.7"
+oxblade-basecoat = "0.4"
 ```
 
 ```rust
@@ -69,13 +69,13 @@ Disable default features (`default-features = false`) to use `oxblade-basecoat` 
 
 ## Compatibility
 
-`oxblade-basecoat` 0.3 requires `oxblade` 0.6 and, when using Laravel integration,
-`oxblade-laravel` 0.6 and `laravel-rust` 0.3.
+`oxblade-basecoat` 0.3 requires `oxblade` 0.7 and, when using Laravel integration,
+`oxblade-laravel` 0.6 and `laravel-rust` 0.4.
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-basecoat` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `oxblade-basecoat` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

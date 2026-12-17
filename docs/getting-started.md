@@ -14,16 +14,16 @@ Add `oxblade` and `oxblade-basecoat` to `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxblade = "0.6"
-oxblade-basecoat = "0.3"
+oxblade = "0.7"
+oxblade-basecoat = "0.4"
 ```
 
 If you use standalone `oxblade` without Laravel for Rust, turn off default features:
 
 ```toml
 [dependencies]
-oxblade = "0.6"
-oxblade-basecoat = { version = "0.3", default-features = false }
+oxblade = "0.7"
+oxblade-basecoat = { version = "0.4", default-features = false }
 ```
 
 ## Minimal standalone example
