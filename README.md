@@ -1,7 +1,7 @@
 # oxblade-basecoat
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-basecoat/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-basecoat/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-basecoat?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-basecoat) [![docs.rs](https://img.shields.io/docsrs/oxblade-basecoat?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-basecoat) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-basecoat/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-basecoat/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-basecoat?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-basecoat) [![docs.rs](https://img.shields.io/docsrs/oxblade-basecoat?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-basecoat) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Blade components and pinned assets for [Basecoat UI](https://github.com/hunvreus/basecoat) v1.3.0 on [oxblade](https://oss.bowerbird.si/oxblade/) and Laravel for Rust. Basecoat brings shadcn/ui styling and semantics to plain HTML, Tailwind CSS, and small vanilla JavaScript controllers without React.
@@ -10,8 +10,8 @@ Blade components and pinned assets for [Basecoat UI](https://github.com/hunvreus
 
 ```toml
 [dependencies]
-oxblade = "0.7"
-oxblade-basecoat = "0.4"
+oxblade = "0.8"
+oxblade-basecoat = "0.5"
 ```
 
 ```rust
@@ -69,13 +69,13 @@ Disable default features (`default-features = false`) to use `oxblade-basecoat` 
 
 ## Compatibility
 
-`oxblade-basecoat` 0.3 requires `oxblade` 0.7 and, when using Laravel integration,
-`oxblade-laravel` 0.6 and `laravel-rust` 0.4.
+`oxblade-basecoat` 0.5 requires `oxblade` 0.8 and, when using Laravel integration,
+`oxblade-laravel` 0.8 and `laravel-rust` 0.5.
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-basecoat` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-basecoat` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

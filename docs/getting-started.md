@@ -5,8 +5,8 @@ Install `oxblade-basecoat`, register its 80 Basecoat UI v1.3.0 components on `ox
 ## Prerequisites
 
 - Rust 1.99 or later (edition 2024).
-- `oxblade` `0.6`.
-- For Laravel integration: `laravel-rust` `0.3` and `oxblade-laravel` `0.6` (enabled by default through the `laravel` Cargo feature).
+- `oxblade` `0.8`.
+- For Laravel integration: `laravel-rust` `0.5` and `oxblade-laravel` `0.8` (enabled by default through the `laravel` Cargo feature).
 
 ## Install
 
@@ -14,16 +14,16 @@ Add `oxblade` and `oxblade-basecoat` to `Cargo.toml`:
 
 ```toml
 [dependencies]
-oxblade = "0.7"
-oxblade-basecoat = "0.4"
+oxblade = "0.8"
+oxblade-basecoat = "0.5"
 ```
 
 If you use standalone `oxblade` without Laravel for Rust, turn off default features:
 
 ```toml
 [dependencies]
-oxblade = "0.7"
-oxblade-basecoat = { version = "0.4", default-features = false }
+oxblade = "0.8"
+oxblade-basecoat = { version = "0.5", default-features = false }
 ```
 
 ## Minimal standalone example
